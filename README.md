@@ -8,16 +8,38 @@ Analogi: SanagiOS adalah **panggung**, dan game kamu adalah **pertunjukannya**. 
 berisi panggung latihan (simulator) + perlengkapan supaya kamu bisa berlatih di rumah
 sebelum tampil.
 
-## Yang kamu butuhkan
+## Pasang (satu baris)
 
-- **Python 3** (untuk alat `sanagi`). Tidak perlu memasang pustaka tambahan.
-- **Simulator** `sanagi-simulator` — unduh dari halaman **Releases** repo ini (ada versi
-  Windows dan Linux), lalu letakkan isinya di folder [`simulator/`](simulator/). Lihat
-  [`simulator/BACA.md`](simulator/BACA.md).
+Perlu **Python 3** lebih dulu. Lalu cukup tempel satu baris:
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.ps1 | iex
+```
+
+**Linux / macOS:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
+```
+
+Pemasang mengunduh alat `sanagi` + simulator (diperiksa SHA-256-nya), memasang ke folder
+pengguna, lalu menambahkan `sanagi` ke PATH. **Buka terminal baru**, lalu langsung:
+
+```
+sanagi baru game-pertamaku
+sanagi jalan game-pertamaku
+```
+
+> Pasang manual (tanpa pemasang): salin repo ini, lalu unduh simulator dari
+> [Releases](https://github.com/programmer-iq6-plus/sanagi-sdk/releases) ke folder
+> [`simulator/`](simulator/) — lihat [`simulator/BACA.md`](simulator/BACA.md). Jalankan
+> dengan `./sanagi` (Linux/macOS) atau `sanagi` (Windows).
 
 ## Mulai cepat
 
-Semua lewat satu alat **`sanagi`** (`./sanagi` di Linux/macOS, `sanagi` di Windows):
+Semua lewat satu alat **`sanagi`**:
 
 ```
 sanagi baru hitung_apel "Hitung Apel"   # buat folder game baru dari templat
@@ -38,6 +60,7 @@ sanagi jalan contoh/nonton_video   # pemutar video
 
 | Folder/berkas | Isi |
 | --- | --- |
+| `pasang.ps1` / `pasang.sh` | pemasang satu-baris (Windows / Linux-macOS) |
 | `sanagi` / `sanagi.bat` | alat utama (peluncur `sanagi.py`) |
 | `alat/` | `game_baru.py` (buat game), `buat_paket.py` (bungkus paket) |
 | `dokumen/API_GAME.md` | kontrak API game: fungsi Lua, `info.lua`, versi API, batas pengaman |
