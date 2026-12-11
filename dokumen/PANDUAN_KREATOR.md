@@ -14,44 +14,37 @@ Daftar lengkap fungsi ada di [API_GAME.md](API_GAME.md). Panduan ini adalah jala
 
 ---
 
-## 0. Pasang kit
-
-**Tidak perlu memasang Python** — alat `sanagi` sudah berupa biner mandiri. Cukup tempel satu baris:
-
-**Windows (PowerShell):**
+## 0. Isi kit pengembang
 
 ```
-irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.ps1 | iex
+sanagi-sdk/
+  jalankan.sh        jalankan game di simulator (mode kreator)
+  periksa.sh         periksa game sebelum dibagikan
+  game_baru.sh       buat folder game baru dari templat
+  alat/              game_baru.py, buat_paket.py (alat Python)
+  contoh/            contoh game lengkap: hitung_buah (kuis), jalan_jalan (panggung),
+                     nonton_video (playlist video)
+  dokumen/           panduan ini + API_GAME.md
+  simulator/         program SanagiOS untuk PC + aset bawaan (font, suara, emoji)
 ```
 
-**Linux / macOS:**
+**Pakai Windows?** Ambil kit Windows (`sanagi-sdk-windows`): simulatornya langsung jalan di
+Windows 10/11 tanpa memasang apa pun. Perintah di panduan ini sama, hanya `./jalankan.sh`
+menjadi `jalankan.bat`, `./periksa.sh` menjadi `periksa.bat`, `./game_baru.sh` menjadi
+`game_baru.bat`, dan `python3` menjadi `py -3` (Python 3 dari python.org, untuk templat dan
+pembungkus paket).
+
+**Yang dibutuhkan (kit Linux):** Linux atau Windows dengan WSL (Ubuntu 24.04), Python 3, dan
+pustaka berikut (sekali saja):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
+sudo apt install libsdl2-2.0-0 liblua5.4-0 libsqlite3-0 libzip4t64 libavformat60 libavcodec60 libswscale7 libswresample4 libavutil58
 ```
 
-Pemasang mengunduh biner `sanagi` + simulator (keduanya diperiksa SHA-256-nya), memasang ke
-folder pengguna, lalu menambahkan perintah `sanagi` ke PATH. **Buka terminal baru** setelahnya.
-
-Isi kit yang terpasang:
-
-Kit terpasang di `~/.sanagi-sdk` (Linux/macOS) atau `%LOCALAPPDATA%\sanagi-sdk` (Windows),
-dan perintah `sanagi` sudah ada di PATH. Isinya:
+Coba dulu contohnya:
 
 ```
-sanagi (sanagi.exe)   biner alat utama (perintah: baru, jalan, cek, bungkus)
-simulator/            program SanagiOS untuk PC + aset bawaan (font, suara, emoji)
-contoh/               contoh game: hitung_buah (kuis), jalan_jalan (panggung), nonton_video
-dokumen/              panduan ini + API_GAME.md
-```
-
-> **Linux/WSL:** bila memakai simulator versi Linux, pasang pustaka sistem ini sekali saja:
-> `sudo apt install libsdl2-2.0-0 liblua5.4-0 libsqlite3-0 libzip4t64 libavformat60 libavcodec60 libswscale7 libswresample4 libavutil58`
-
-Coba dulu contoh yang ada di folder kit, misalnya (Linux/macOS):
-
-```
-sanagi jalan ~/.sanagi-sdk/contoh/hitung_buah
+./jalankan.sh contoh/hitung_buah
 ```
 
 ## 1. Halo dunia
@@ -59,7 +52,7 @@ sanagi jalan ~/.sanagi-sdk/contoh/hitung_buah
 Buat folder game baru dari templat:
 
 ```
-sanagi baru hitung_apel "Hitung Apel"
+./game_baru.sh hitung_apel "Hitung Apel"
 ```
 
 Hasilnya folder `hitung_apel/` berisi:
@@ -70,7 +63,7 @@ Hasilnya folder `hitung_apel/` berisi:
 Jalankan:
 
 ```
-sanagi jalan hitung_apel
+./jalankan.sh hitung_apel
 ```
 
 Biarkan jendela simulator terbuka. Buka `hitung_apel/main.lua` di editor, ganti satu tulisan,
@@ -323,7 +316,7 @@ dari `https://` dengan izin `"internet"` yang disetujui orang tua.
 ## 8. Periksa sebelum dibagikan
 
 ```
-sanagi cek hitung_apel
+./periksa.sh hitung_apel
 ```
 
 Pemeriksa game seperti guru yang memeriksa PR: ia mengecek nama folder, isi `info.lua`, salah
@@ -342,7 +335,7 @@ Hasil: 2 masalah, 1 peringatan. Perbaiki MASALAH sebelum dibungkus.
 ## 9. Bungkus jadi paket `.sanagi`
 
 ```
-sanagi bungkus hitung_apel
+python3 alat/buat_paket.py hitung_apel
 ```
 
 Hasilnya `hitung_apel.sanagi`: satu file berisi semua file game, ditambah "surat jalan" berisi
@@ -377,4 +370,4 @@ Tips membuat game belajar yang baik:
 - Puji jawaban benar, dan beri petunjuk lembut saat salah (jangan menghukum).
 - Bisa dimainkan dengan sentuhan **dan** keyboard.
 - Lukis yang tidak berubah (latar, peta) sekali ke kanvas; laptop anak lebih hemat baterai.
-- Uji dengan `sanagi cek` sebelum dibungkus.
+- Uji dengan `periksa.sh` sebelum dibungkus.
