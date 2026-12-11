@@ -469,11 +469,11 @@ jarinya (SHA-256). Sebelum barang masuk rumah, SanagiOS membuka kardus di teras 
 sementara) dan mencocokkan setiap barang dengan surat jalan. Satu saja tidak cocok, seluruh
 kardus ditolak dan teras dibersihkan.
 
-**Membuat paket** (di WSL/Linux, hanya butuh Python 3 bawaan). Jalankan pemeriksa game dulu:
+**Membuat paket** dengan alat `sanagi` (tanpa perlu Python). Jalankan pemeriksa game dulu:
 
 ```
-python3 alat/buat_paket.py folder/nama_game                     # -> nama_game.sanagi
-python3 alat/buat_paket.py folder/nama_game keluaran/nama_game.sanagi
+sanagi bungkus folder/nama_game                     # -> nama_game.sanagi
+sanagi bungkus folder/nama_game keluaran/nama_game.sanagi
 ```
 
 Isi paket = isi folder game apa adanya, ditambah `paket.lua`:

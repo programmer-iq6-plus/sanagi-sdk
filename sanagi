@@ -1,3 +1,0 @@
-#!/bin/sh
-# Peluncur 'sanagi' untuk Linux/macOS. Jalankan: ./sanagi <perintah> ...
-exec python3 "$(dirname "$0")/sanagi.py" "$@"

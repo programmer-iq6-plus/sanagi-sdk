@@ -32,11 +32,11 @@ sanagi baru game-pertamaku
 sanagi jalan game-pertamaku
 ```
 
-> **Dari sumber (butuh Python 3):** biner `sanagi` dikompilasi dari `sanagi.py` + `alat/` di repo
-> ini. Untuk memakai langsung dari sumber, salin repo lalu jalankan `python3 sanagi.py ...`
-> (`./sanagi` di Linux/macOS, `sanagi.bat` di Windows), dan unduh simulator dari
-> [Releases](https://github.com/programmer-iq6-plus/sanagi-sdk/releases) ke folder
-> [`simulator/`](simulator/) — lihat [`simulator/BACA.md`](simulator/BACA.md).
+> Alat `sanagi` adalah biner siap pakai (dikompilasi, bukan naskah). Kode sumbernya disimpan
+> terpisah oleh pengelola SanagiOS dan tidak ada di repo ini. Simulator juga tidak disimpan di
+> Git: pemasang mengunduhnya dari
+> [Releases](https://github.com/programmer-iq6-plus/sanagi-sdk/releases) — lihat
+> [`simulator/BACA.md`](simulator/BACA.md).
 
 ## Mulai cepat
 
@@ -62,8 +62,7 @@ sanagi jalan contoh/nonton_video   # pemutar video
 | Folder/berkas | Isi |
 | --- | --- |
 | `pasang.ps1` / `pasang.sh` | pemasang satu-baris (Windows / Linux-macOS) |
-| `sanagi` / `sanagi.bat` | alat utama (peluncur `sanagi.py`) |
-| `alat/` | `game_baru.py` (buat game), `buat_paket.py` (bungkus paket) |
+| `sanagi` (biner) | alat utama — diunduh pemasang dari Releases, tidak disimpan di repo |
 | `dokumen/API_GAME.md` | kontrak API game: fungsi Lua, `info.lua`, versi API, batas pengaman |
 | `dokumen/PANDUAN_KREATOR.md` | panduan lengkap membuat game langkah demi langkah |
 | `dokumen/EULA.md` | perjanjian lisensi (sama dengan `EULA.txt`) |
