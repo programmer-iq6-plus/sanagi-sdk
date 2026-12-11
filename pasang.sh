@@ -1,6 +1,6 @@
 #!/bin/sh
 # =====================================================================
-# pasang.sh — Pemasang satu-baris Kit Pengembang SanagiOS (Linux/macOS)
+# pasang.sh — Pemasang satu-baris Kit Pengembang SanagiOS (Linux/WSL; macOS belum didukung)
 # =====================================================================
 # Jalankan cukup satu baris di terminal:
 #   curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh

@@ -19,7 +19,7 @@ Daftar lengkap fungsi ada di [API_GAME.md](API_GAME.md). Panduan ini adalah jala
 Pasang sekali dengan **satu baris**. Ia mengunduh alat `sanagi` + simulator, memeriksa
 keasliannya (SHA-256), lalu menaruhnya di foldermu.
 
-**Linux / macOS / WSL** (di terminal):
+**Linux / WSL** (di terminal):
 
 ```
 curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
@@ -32,6 +32,8 @@ irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang
 ```
 
 Sesudahnya kamu punya satu perintah: **`sanagi`**.
+
+> Catatan: macOS belum didukung (biner macOS belum tersedia). Gunakan Linux, Windows, atau WSL.
 
 ```
 sanagi baru <nama> ["Judul"]   buat folder game baru dari templat
