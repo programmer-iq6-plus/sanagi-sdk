@@ -1,0 +1,6 @@
+# Skrip & teks selalu LF supaya jalan di Linux/WSL.
+* text=auto eol=lf
+*.png binary
+*.mp4 binary
+*.mpg binary
+*.sanagi binary

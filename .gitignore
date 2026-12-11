@@ -1,0 +1,14 @@
+# Binary simulator + asetnya diunduh dari Releases, jangan masuk Git.
+simulator/*
+!simulator/BACA.md
+
+# Paket game hasil "sanagi bungkus"
+*.sanagi
+
+# Berkas sementara Python
+__pycache__/
+*.pyc
+
+# Berkas sistem
+.DS_Store
+Thumbs.db

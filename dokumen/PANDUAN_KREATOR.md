@@ -1,0 +1,373 @@
+# Panduan Kreator Game SanagiOS
+
+Selamat datang! Panduan ini mengajak kamu membuat game belajar untuk SanagiOS, laptop belajar
+anak usia 3-15 tahun. Game ditulis dengan bahasa **Lua**, bahasa yang kecil dan mudah dibaca.
+
+Daftar lengkap fungsi ada di [API_GAME.md](API_GAME.md). Panduan ini adalah jalan cepatnya.
+
+> Analogi: SanagiOS itu **panggung kosong**: lantai, lampu sorot, pengeras suara, dan satpam.
+> Semua yang tampil di atasnya kamu bawa sendiri lewat Lua: tokoh, latar, cahaya, balon kata,
+> dan ceritanya. Tidak ada tokoh atau tombol bawaan, jadi kamu bebas sebebas-bebasnya.
+>
+> Cara kerjanya meniru **LÖVE**, mesin game 2D Lua yang dipakai banyak pembuat game: setiap
+> frame (sekitar 30 kali per detik) kamu **melukis ulang seluruh layar** dari keadaan game.
+
+---
+
+## 0. Isi kit pengembang
+
+```
+sanagi-sdk/
+  jalankan.sh        jalankan game di simulator (mode kreator)
+  periksa.sh         periksa game sebelum dibagikan
+  game_baru.sh       buat folder game baru dari templat
+  alat/              game_baru.py, buat_paket.py (alat Python)
+  contoh/            contoh game lengkap: hitung_buah (kuis), jalan_jalan (panggung),
+                     nonton_video (playlist video)
+  dokumen/           panduan ini + API_GAME.md
+  simulator/         program SanagiOS untuk PC + aset bawaan (font, suara, emoji)
+```
+
+**Pakai Windows?** Ambil kit Windows (`sanagi-sdk-windows`): simulatornya langsung jalan di
+Windows 10/11 tanpa memasang apa pun. Perintah di panduan ini sama, hanya `./jalankan.sh`
+menjadi `jalankan.bat`, `./periksa.sh` menjadi `periksa.bat`, `./game_baru.sh` menjadi
+`game_baru.bat`, dan `python3` menjadi `py -3` (Python 3 dari python.org, untuk templat dan
+pembungkus paket).
+
+**Yang dibutuhkan (kit Linux):** Linux atau Windows dengan WSL (Ubuntu 24.04), Python 3, dan
+pustaka berikut (sekali saja):
+
+```
+sudo apt install libsdl2-2.0-0 liblua5.4-0 libsqlite3-0 libzip4t64 libavformat60 libavcodec60 libswscale7 libswresample4 libavutil58
+```
+
+Coba dulu contohnya:
+
+```
+./jalankan.sh contoh/hitung_buah
+```
+
+## 1. Halo dunia
+
+Buat folder game baru dari templat:
+
+```
+./game_baru.sh hitung_apel "Hitung Apel"
+```
+
+Hasilnya folder `hitung_apel/` berisi:
+
+- `info.lua`: data kartu game di desktop (judul, usia, topik, warna ikon, `api = 7`).
+- `main.lua`: game kecil yang **sudah bisa dimainkan** (klik bintang sebanyak-banyaknya).
+
+Jalankan:
+
+```
+./jalankan.sh hitung_apel
+```
+
+Biarkan jendela simulator terbuka. Buka `hitung_apel/main.lua` di editor, ganti satu tulisan,
+lalu **simpan**. Simulator langsung memuat ulang game kamu. Coba ganti seluruh isinya dengan:
+
+```lua
+atur_latar(0xFFF7E0)
+
+saat_gambar(function()
+  atur_huruf(48)
+  atur_warna(0x333333)
+  tulis_di("Halo dunia!", 0, 270, LEBAR, "tengah")
+end)
+```
+
+`saat_gambar` adalah **pelukis** game kamu. SanagiOS memanggilnya terus-menerus, dan apa yang
+dilukisnya itulah yang tampil. Aturan nama folder: huruf kecil, angka, dan `_` saja (contoh
+`hitung_apel`, bukan `Hitung Apel`).
+
+## 2. Melukis: bentuk, tulisan, dan gambar
+
+Panggung berukuran **1024 x 600 piksel** (`LEBAR` x `TINGGI`), titik (0,0) di kiri atas. Warna
+ditulis `0xRRGGBB` (sama seperti warna di desain web, `#FF8800` jadi `0xFF8800`).
+
+Seperti kuas cat: **pilih warna dulu**, lalu lukis. Warna dipakai terus sampai diganti.
+
+```lua
+local kucing = muat_gambar("kucing.png")      -- di atas, SEKALI: file di folder game / gambar/
+
+saat_gambar(function()
+  atur_warna(0xE74C3C)
+  kotak_di("isi", 100, 200, 80, 80, 16)       -- kotak merah, pojok bulat 16
+  lingkaran_di("isi", 300, 240, 40)           -- lingkaran merah juga (warnanya masih sama)
+
+  atur_warna(0x2563EB)
+  atur_tebal_garis(4)
+  kotak_di("garis", 400, 200, 120, 80)        -- bingkai biru saja
+  garis_di(560, 200, 700, 280)
+
+  atur_huruf(32)
+  atur_warna(0x333333)
+  tulis_di("Ayo berhitung", 0, 40, LEBAR, "tengah")
+
+  atur_warna(0xFFFFFF)                        -- putih = gambar tampil dengan warna aslinya
+  if kucing then gambar_di(kucing, 760, 180) end
+end)
+```
+
+## 3. Bergerak: keadaan + setiap_frame
+
+Di LÖVE (dan di SanagiOS), gerakan tidak "dipasang" ke objek. Kamu menyimpan **keadaan** di
+variabel, mengubahnya sedikit setiap frame, dan pelukis menggambar keadaan itu.
+
+```lua
+local x = 0                                    -- keadaan: posisi bola
+
+setiap_frame(function(dt)                      -- dt = milidetik sejak frame lalu
+  x = x + 0.2 * dt                             -- 200 piksel per detik
+  if x > LEBAR then x = 0 end
+end)
+
+saat_gambar(function()
+  atur_warna(0xF59E0B)
+  lingkaran_di("isi", x, 300, 30)
+end)
+```
+
+Memakai `dt` membuat kecepatan sama walaupun frame kadang lebih lambat.
+
+**Kamera** untuk memutar, memperbesar, atau menggeser apa saja:
+
+```lua
+saat_gambar(function()
+  simpan_kamera()
+  geser_kamera(512, 300)                -- pindah ke titik pusat
+  putar_kamera(0.3)                     -- putar 0,3 radian (sekitar 17 derajat)
+  skala_kamera(1.5)                     -- perbesar 1,5 kali
+  atur_warna(0x22C55E)
+  kotak_di("isi", -50, -50, 100, 100)   -- kotak di sekitar titik pusat
+  pulihkan_kamera()              -- kembali normal untuk lukisan berikutnya
+end)
+```
+
+**Tokoh beranimasi dari sprite sheet**: satu PNG berisi beberapa pose berjajar. Potong sekali
+di awal, lalu tampilkan bergantian:
+
+```lua
+local lembar = muat_gambar("anak.png")          -- 4 pose, masing-masing 64 x 96
+local pose = {}
+for i = 0, 3 do pose[i + 1] = potongan(lembar, i * 64, 0, 64, 96) end
+
+local waktu = 0
+setiap_frame(function(dt) waktu = waktu + dt end)
+
+saat_gambar(function()
+  local p = pose[1 + (waktu // 150) % 4]         -- ganti pose setiap 150 ms
+  atur_warna(0xFFFFFF)
+  gambar_di(p, 300, 400, 0, -1, 1, 32, 96)       -- skala -1 = menghadap kiri
+end)
+```
+
+PNG sprite bisa dibuat di aplikasi gambar piksel seperti Aseprite, LibreSprite, atau Krita.
+
+## 4. Tombol keyboard dan sentuhan
+
+```lua
+local pesan = "Tekan spasi atau klik kotak"
+local KOTAK = {400, 250, 224, 100}                  -- x, y, lebar, tinggi
+
+local function di_dalam(x, y, k)
+  return x >= k[1] and x < k[1] + k[3] and y >= k[2] and y < k[2] + k[4]
+end
+
+saat_tombol(function(t)
+  if t == "SPASI" then pesan = "Spasi ditekan!" end
+end)
+
+saat_sentuh(function(x, y, jenis)              -- jenis: "tekan", "geser", "lepas"
+  if jenis == "lepas" and di_dalam(x, y, KOTAK) then pesan = "Kotaknya diklik!" end
+end)
+
+saat_gambar(function()
+  local mx, my = posisi_mouse()
+  local ditunjuk = di_dalam(mx, my, KOTAK)
+  atur_kursor(ditunjuk and "tangan" or "panah")          -- kursor tangan di atas kotak
+  atur_warna(ditunjuk and 0x1D4ED8 or 0x3B82F6)          -- lebih gelap saat ditunjuk
+  kotak_di("isi", KOTAK[1], KOTAK[2], KOTAK[3], KOTAK[4], 20)
+  atur_huruf(28)
+  atur_warna(0x333333)
+  tulis_di(pesan, 0, 120, LEBAR, "tengah")
+end)
+```
+
+Tidak ada tombol bawaan: **game sendiri** yang menentukan bagian mana yang bisa disentuh,
+cukup dengan memeriksa apakah titik sentuhan ada di dalam kotaknya.
+
+Nama tombol: `"A"`..`"Z"`, `"0"`..`"9"`, `"ENTER"`, `"SPASI"`, `"KIRI"`, `"KANAN"`, `"ATAS"`,
+`"BAWAH"`, `"HAPUS"`. Tombol Esc selalu milik SanagiOS (kembali ke desktop).
+
+Untuk menunggu sebentar, pakai `nanti`:
+
+```lua
+nanti(1000, function() pesan = "Soal berikutnya" end)
+```
+
+## 5. Suara
+
+```lua
+suara("betul.wav")         -- suara bawaan SanagiOS
+suara("belum_betul.wav")
+suara("meong.wav")         -- file milik game: hitung_apel/meong.wav atau suara/meong.wav
+```
+
+Suara bawaan: `betul.wav`, `belum_betul.wav`, `klik.wav`. File suara milik game ditaruh di
+folder game atau subfolder `suara/`, format WAV.
+
+### Video (opening, Game Over, playlist)
+
+Video diperlakukan seperti gambar yang bergerak: buka sekali, putar, lalu lukis dengan
+`gambar_di` di `saat_gambar`. Taruh file video di subfolder `video/`.
+
+```lua
+local pembuka = buka_video("pembuka.mpg")    -- atau "https://server-sekolah.id/video/a.mp4"
+if pembuka then pembuka:putar() end
+
+saat_gambar(function()
+  if pembuka then
+    gambar_di(pembuka, 0, 0, 0, LEBAR / 640)  -- video 640 piksel diperbesar selebar layar
+    atur_warna(0xFFFFFF)
+    tulis_di("SPASI = lewati", 20, 560)       -- tulisan di atas video
+  end
+end)
+
+saat_tombol(function(t)
+  if t == "SPASI" and pembuka then pembuka:tutup(); pembuka = nil end
+end)
+```
+
+Pakai format `.mpg` untuk video di dalam game: paling ringan untuk laptop anak. Ubah video
+apa pun dengan [FFmpeg](https://ffmpeg.org):
+
+```
+ffmpeg -i asli.mp4 -vf scale=640:-2 -c:v mpeg1video -q:v 5 -c:a mp2 -b:a 128k -ar 44100 -f mpeg video/pembuka.mpg
+```
+
+Video dari internet butuh **izin**: tulis `izin = { "internet" }` di `info.lua`, lalu orang
+tua yang memutuskan (ditanya saat memasang game, bisa diubah di Pengaturan). Di simulator
+izin yang kamu tulis dianggap sudah disetujui. Izin bisa ditolak dan internet bisa putus, jadi
+selalu siapkan cadangan saat `buka_video` mengembalikan `nil`. Daftar lengkap fungsi video ada di
+`API_GAME.md` bagian Video, dan contoh playlist lengkap di `contoh/nonton_video/`.
+
+## 6. Menyimpan skor dan papan juara
+
+Pakai tabel `simpan`. Data otomatis milik game kamu dan milik anak yang sedang bermain, dan
+tetap ada walaupun laptop dimatikan.
+
+```lua
+-- Lemari kunci-nilai: satu nama, satu nilai
+local bintang = simpan.baca("bintang", 0)
+simpan.tulis("bintang", bintang + 1)
+
+-- Buku catatan: daftar skor
+simpan.tambah("skor", {nilai = 4})
+simpan.pangkas("skor", 200)                  -- simpan secukupnya, kuota 1 MB
+simpan.progres("Level 3 dari 10", 30)        -- "sampai mana" untuk Laporan Belajar orang tua
+
+-- Papan juara: 5 skor tertinggi. Baca SEKALI, lalu lukis dari variabelnya.
+local juara = simpan.cari("skor", {urut = "nilai", turun = true, batas = 5})
+saat_gambar(function()
+  atur_huruf(28)
+  for i, s in ipairs(juara) do
+    tulis_di(i .. ". " .. s.nilai, 0, 200 + i * 40, LEBAR, "tengah")
+  end
+end)
+```
+
+Membaca dan menulis saat ada kejadian (menjawab, menang, membuka layar juara), **jangan** di
+`setiap_frame` atau `saat_gambar`.
+
+## 7. Kalau ada error
+
+Di mode kreator, error tampil di layar lengkap dengan **nama file dan nomor baris**, misalnya:
+
+```
+hitung_apel/main.lua:12: attempt to index a nil value (local 'apel')
+```
+
+Artinya: di baris 12, kamu memakai `apel` padahal isinya kosong (`nil`). Perbaiki, simpan,
+dan game dimuat ulang sendiri. Tekan `Enter` untuk menjalankan ulang secara manual.
+
+Error yang sering muncul saat mulai:
+
+- `kotak_di() hanya boleh dipakai di dalam saat_gambar atau gambar_ke`: alat melukis dipanggil
+  di luar pelukis. Pindahkan ke dalam `saat_gambar(function() ... end)`.
+- `terlalu banyak perintah gambar dalam satu frame`: lebih dari 4000 lukisan per frame. Lukis
+  bagian yang tidak berubah **sekali** ke kanvas (`buat_kanvas` + `gambar_ke`), lalu tempel
+  kanvasnya dengan `gambar_di`.
+
+Di laptop anak, error membuat game ditutup dengan pesan ramah. Jadi pastikan game bebas error
+di simulator dulu.
+
+Batas yang dijaga SanagiOS (rincian di API_GAME.md bagian 4): satu bagian kode maks 1 detik
+(file `main.lua` dari atas sampai bawah maks 3 detik), memori 32 MB, 4000 lukisan per frame.
+Pekerjaan berat dipecah dengan `nanti()` atau `setiap_frame()`.
+
+Game **tidak bisa** membaca/menulis file, membuka koneksi internet sendiri, atau menjalankan
+program lain. Ini sengaja, demi keamanan anak. Satu-satunya jalan ke internet adalah video
+dari `https://` dengan izin `"internet"` yang disetujui orang tua.
+
+## 8. Periksa sebelum dibagikan
+
+```
+./periksa.sh hitung_apel
+```
+
+Pemeriksa game seperti guru yang memeriksa PR: ia mengecek nama folder, isi `info.lua`, salah
+tulis di `main.lua`, fungsi terlarang, dan file yang mencurigakan. Contoh hasil:
+
+```
+Memeriksa .../hitung_apel
+  PERINGATAN : topik "olahraga" tidak dikenal desktop (bahasa, matematika, sains, logika)
+  MASALAH    : info.lua belum menulis `api = 7`
+  MASALAH    : main.lua:2 memakai `io` yang tidak tersedia di SanagiOS
+Hasil: 2 masalah, 1 peringatan. Perbaiki MASALAH sebelum dibungkus.
+```
+
+**MASALAH** wajib diperbaiki. **Peringatan** sebaiknya diperbaiki.
+
+## 9. Bungkus jadi paket `.sanagi`
+
+```
+python3 alat/buat_paket.py hitung_apel
+```
+
+Hasilnya `hitung_apel.sanagi`: satu file berisi semua file game, ditambah "surat jalan" berisi
+ukuran dan sidik jari setiap file. Jika ada satu byte saja yang berubah di jalan, SanagiOS
+menolak paket itu.
+
+**Langkah terakhir: segel penerbit.** Kirim file `.sanagi` itu ke penerbit SanagiOS. Penerbit
+mencoba game kamu, lalu memberinya segel digital. Segel itu seperti cap stempel resmi di surat
+jalan, dan hanya penerbit yang memegang stempelnya. Game Store SanagiOS hanya menampilkan dan
+memasang paket yang bersegel. Jadi game palsu atau game yang diubah orang lain di tengah jalan
+tidak akan pernah sampai ke anak. Selama membuat game, kamu tidak butuh segel: cukup coba
+foldernya di simulator. Rinciannya ada di API_GAME.md bagian 6.
+
+## 10. Belajar dari contoh
+
+Ada dua contoh lengkap di folder `contoh/`, setiap bagiannya diberi komentar:
+
+- `contoh/hitung_buah/`: game kuis. Layar judul, soal acak, sentuhan dan tombol angka, suara
+  benar/salah, efek membesar dengan kamera, bintang yang tersimpan, papan juara, dan progres untuk Laporan Belajar orang tua.
+- `contoh/jalan_jalan/`: game panggung. Tokoh dari sprite sheet berjalan di taman yang lebih
+  lebar dari layar (kamera mengikuti), latar dilukis sekali ke kanvas, siang/malam dengan
+  cahaya lampu (`atur_campur("kali")` dan `"tambah"`), dan balon kata buatan sendiri di file
+  terpisah yang dimuat dengan `pakai("pustaka/balon")`.
+- `contoh/nonton_video/`: playlist video. Video `.mpg` dan `.mp4`, putar/jeda, lompat 5 detik,
+  garis waktu, pindah otomatis ke video berikutnya, dan contoh video dari internet.
+
+Salin, ubah, dan jadikan game kamu sendiri!
+
+Tips membuat game belajar yang baik:
+
+- Satu layar, satu tugas yang jelas. Tulisan besar (minimal 24) untuk anak kecil.
+- Puji jawaban benar, dan beri petunjuk lembut saat salah (jangan menghukum).
+- Bisa dimainkan dengan sentuhan **dan** keyboard.
+- Lukis yang tidak berubah (latar, peta) sekali ke kanvas; laptop anak lebih hemat baterai.
+- Uji dengan `periksa.sh` sebelum dibungkus.

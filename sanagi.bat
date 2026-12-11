@@ -1,0 +1,3 @@
+@echo off
+rem Peluncur 'sanagi' untuk Windows. Jalankan: sanagi <perintah> ...
+python "%~dp0sanagi.py" %*
