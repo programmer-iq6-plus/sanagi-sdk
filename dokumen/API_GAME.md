@@ -75,8 +75,8 @@ izin = { "internet" },   -- game ini memutar video dari internet
   di Pengaturan SanagiOS. Keputusan dikunci PIN orang tua.
 - Meminta izin **tidak** berarti pasti diberi. Game harus tetap jalan tanpa izin (misalnya
   memutar video lokal atau menulis "Video tidak tersedia").
-- Minta hanya izin yang benar-benar dipakai. Nama izin yang tidak dikenal = masalah di
-  `periksa.sh`.
+- Minta hanya izin yang benar-benar dipakai. Nama izin yang tidak dikenal = masalah saat
+  `sanagi cek`.
 - Di mode kreator (bagian 5) izin yang ditulis di `info.lua` dianggap sudah disetujui, supaya
   kreator bisa langsung mencoba.
 
@@ -432,11 +432,11 @@ Kit pengembang berisi simulator SanagiOS untuk PC (Linux/WSL). Analogi: **panggu
 sebelum pentas. Di sini kreator bisa mencoba game sesering mungkin tanpa memasangnya.
 
 ```
-./jalankan.sh folder/nama_game     # mode kreator
-./periksa.sh folder/nama_game      # pemeriksa game
+sanagi jalan nama_game     # mode kreator
+sanagi cek nama_game       # pemeriksa game
 ```
 
-**Mode kreator** (`jalankan.sh`):
+**Mode kreator** (`sanagi jalan`):
 
 - Hanya game itu yang dijalankan, tanpa desktop dan Store.
 - **Muat ulang otomatis**: setiap kali file di folder game disimpan, game dimulai ulang.
@@ -446,7 +446,7 @@ sebelum pentas. Di sini kreator bisa mencoba game sesering mungkin tanpa memasan
 - Progres `simpan.*` di simulator terpisah dari progres anak sungguhan.
 - Semua pengaman di bagian 4 tetap berlaku, sama seperti di laptop anak.
 
-**Pemeriksa game** (`periksa.sh`), seperti guru yang memeriksa PR sebelum dikumpulkan:
+**Pemeriksa game** (`sanagi cek`), seperti guru yang memeriksa PR sebelum dikumpulkan:
 
 | Diperiksa | Jika salah |
 | --- | --- |
@@ -469,11 +469,11 @@ jarinya (SHA-256). Sebelum barang masuk rumah, SanagiOS membuka kardus di teras 
 sementara) dan mencocokkan setiap barang dengan surat jalan. Satu saja tidak cocok, seluruh
 kardus ditolak dan teras dibersihkan.
 
-**Membuat paket** (di WSL/Linux, hanya butuh Python 3 bawaan). Jalankan pemeriksa game dulu:
+**Membuat paket** (Linux maupun Windows, tanpa memasang apa pun). Jalankan pemeriksa game dulu:
 
 ```
-python3 alat/buat_paket.py folder/nama_game                     # -> nama_game.sanagi
-python3 alat/buat_paket.py folder/nama_game keluaran/nama_game.sanagi
+sanagi bungkus nama_game                      # -> nama_game.sanagi
+sanagi bungkus nama_game keluaran/nama_game.sanagi
 ```
 
 Isi paket = isi folder game apa adanya, ditambah `paket.lua`:

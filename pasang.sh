@@ -26,7 +26,7 @@ REPO="programmer-iq6-plus/sanagi-sdk"
 TAG="simulator-api7"
 # SHA-256 (perbarui bila biner/simulator dirilis ulang).
 SANAGI_SHA256="503c047d7f5d38b6443a5291a6b10a12a642ee422b371894b3c5e0f2c4d25320"  # sanagi-linux
-SIM_SHA256="0b9cad965f8c5b9567a74aae1c017573fcbfe37d880e0010d0d94ad2415c6dc7"     # sanagi-simulator-linux.tar.gz
+SIM_SHA256="a73979a600139c78a5853611c70896dc92d8876a16cd2efcebcde8b28aab7204"     # sanagi-simulator-linux.tar.gz
 DIR="${SANAGI_HOME:-$HOME/.sanagi-sdk}"
 BIN="${SANAGI_BIN:-$HOME/.local/bin}"
 DL="https://github.com/$REPO/releases/download/$TAG"
