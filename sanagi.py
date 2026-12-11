@@ -16,13 +16,20 @@
 # = kardus kiriman. Paket yang kamu bungkus BELUM bertanda tangan; yang
 # menandatangani adalah pengelola toko setelah kirimanmu diterima.
 #
-# baru & bungkus hanya butuh Python 3 (tanpa pustaka tambahan). jalan & cek
-# memakai simulator (sanagi-simulator) yang diunduh dari GitHub Releases dan
-# diletakkan di folder simulator/ (atau tunjuk lewat env SANAGI_SIM).
+# DUA MODE menjalankan alat ini:
+#   1. Biner mandiri (sanagi / sanagi.exe) — dikompilasi dengan Nuitka,
+#      membawa Python mini sendiri. Developer TIDAK perlu memasang Python.
+#   2. Naskah (python3 sanagi.py) — untuk pemasangan manual/sumber.
+# Dalam kedua mode, `baru` dan `bungkus` dijalankan DI DALAM proses ini
+# (mengimpor alat/, tanpa memanggil "python" dari luar), supaya biner
+# mandiri tetap bekerja walau Python tidak terpasang di PC.
+#
+# `jalan` & `cek` memakai simulator (sanagi-simulator) yang diunduh dari
+# GitHub Releases dan diletakkan di folder simulator/ oleh pemasang.
 #
 # Alur:
 #   main() -> baca perintah -> dispatch:
-#     baru/bungkus -> jalankan alat/*.py (subprocess python yang sama)
+#     baru/bungkus -> panggil alat.game_baru.main / alat.buat_paket.main
 #     jalan/cek     -> cari simulator -> jalankan dari foldernya (agar aset/
 #                      ketemu), game diberikan sebagai jalur absolut
 # =====================================================================
@@ -30,8 +37,14 @@ import os
 import subprocess
 import sys
 
+# AKAR = folder tempat berkas ini berada. Untuk biner Nuitka, __file__ berada
+# di folder sementara hasil ekstraksi; pencarian simulator di bawah TIDAK
+# bergantung padanya (lihat _folder_simulator).
 AKAR = os.path.dirname(os.path.abspath(__file__))
-ALAT = os.path.join(AKAR, "alat")
+if AKAR not in sys.path:
+    sys.path.insert(0, AKAR)
+
+from alat import game_baru, buat_paket  # noqa: E402  (setelah sys.path diatur)
 
 BANTUAN = """sanagi — kit pengembang game SanagiOS
 
@@ -47,26 +60,39 @@ Contoh:
   sanagi cek hitung_apel
   sanagi bungkus hitung_apel
 
-Simulator (untuk 'jalan' & 'cek') diunduh dari GitHub Releases, lalu
-diletakkan di folder simulator/ (atau tunjuk dengan env SANAGI_SIM).
-Baca dokumen/PANDUAN_KREATOR.md untuk langkah lengkap."""
+Simulator (untuk 'jalan' & 'cek') dipasang oleh pemasang di folder sanagi-sdk
+milikmu. Untuk menunjuk lokasi lain, pakai env SANAGI_SIM.
+Baca PANDUAN_KREATOR.md untuk langkah lengkap."""
+
+
+def _folder_simulator():
+    """Daftar folder tempat simulator mungkin berada, urut prioritas.
+    Tidak bergantung pada __file__ supaya biner mandiri tetap menemukannya."""
+    dirs = []
+    rumah = os.environ.get("SANAGI_HOME")
+    if rumah:
+        dirs.append(os.path.join(rumah, "simulator"))
+    if os.name == "nt":
+        la = os.environ.get("LOCALAPPDATA")
+        if la:
+            dirs.append(os.path.join(la, "sanagi-sdk", "simulator"))
+    else:
+        dirs.append(os.path.join(os.path.expanduser("~"), ".sanagi-sdk", "simulator"))
+    dirs.append(os.path.join(AKAR, "simulator"))  # mode sumber (naskah di repo)
+    return dirs
 
 
 def cari_simulator():
-    """Cari program simulator: env SANAGI_SIM, lalu folder simulator/."""
+    """Cari program simulator: env SANAGI_SIM, lalu folder-folder standar."""
     s = os.environ.get("SANAGI_SIM")
     if s and os.path.isfile(s):
         return s
-    for nama in ("sanagi-simulator", "sanagi-simulator.exe"):
-        p = os.path.join(AKAR, "simulator", nama)
-        if os.path.isfile(p):
-            return p
+    for d in _folder_simulator():
+        for nama in ("sanagi-simulator", "sanagi-simulator.exe"):
+            p = os.path.join(d, nama)
+            if os.path.isfile(p):
+                return p
     return None
-
-
-def jalankan_alat(skrip, args):
-    """Jalankan alat/<skrip> dengan Python yang sama (baru/bungkus)."""
-    return subprocess.call([sys.executable, os.path.join(ALAT, skrip), *args])
 
 
 def jalankan_simulator(mode, args):
@@ -77,11 +103,9 @@ def jalankan_simulator(mode, args):
     sim = cari_simulator()
     if not sim:
         sys.exit(
-            "Simulator belum ada.\n"
-            "Unduh 'sanagi-simulator' (Linux) atau 'sanagi-simulator.exe' (Windows)\n"
-            "beserta folder aset/ dari GitHub Releases sanagi-sdk, lalu letakkan di:\n"
-            "  %s\n"
-            "atau tunjuk dengan: SANAGI_SIM=/jalur/ke/sanagi-simulator" % os.path.join(AKAR, "simulator")
+            "Simulator tidak ditemukan.\n"
+            "Pasang ulang kit (pemasang menaruh simulator otomatis), atau tunjuk lokasinya:\n"
+            "  SANAGI_SIM=/jalur/ke/sanagi-simulator"
         )
     game = os.path.abspath(args[0])
     return subprocess.call([sim, mode, game], cwd=os.path.dirname(sim))
@@ -94,9 +118,9 @@ def main():
     perintah = sys.argv[1]
     args = sys.argv[2:]
     if perintah == "baru":
-        return jalankan_alat("game_baru.py", args)
+        return game_baru.main(args)
     if perintah == "bungkus":
-        return jalankan_alat("buat_paket.py", args)
+        return buat_paket.main(args)
     if perintah == "jalan":
         return jalankan_simulator("--kreator", args)
     if perintah == "cek":

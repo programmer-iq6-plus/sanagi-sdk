@@ -152,12 +152,16 @@ mulai()
 '''
 
 
-def main():
-    if len(sys.argv) < 2:
-        sys.exit("pakai: game_baru.py <nama_folder> [judul] [folder_induk]")
-    nama = sys.argv[1]
-    judul = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else nama.replace("_", " ").title()
-    induk = sys.argv[3] if len(sys.argv) > 3 else "."
+def main(argv=None):
+    # argv: daftar argumen tanpa nama program. Bila None, ambil dari sys.argv
+    # (dipakai saat dijalankan langsung: python3 game_baru.py ...). Bila alat
+    # `sanagi` memanggil fungsi ini, ia mengoper argv sendiri (tanpa proses baru).
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if len(argv) < 1:
+        sys.exit("pakai: sanagi baru <nama_folder> [judul] [folder_induk]")
+    nama = argv[0]
+    judul = argv[1] if len(argv) > 1 and argv[1] else nama.replace("_", " ").title()
+    induk = argv[2] if len(argv) > 2 else "."
 
     # 1. Periksa nama.
     if not re.fullmatch(r"[a-z0-9_]{1,48}", nama):

@@ -5,11 +5,14 @@
 #   irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.ps1 | iex
 #
 # Yang dilakukan:
-#   1. unduh alat `sanagi` (dari repo) + simulator (dari GitHub Releases)
-#   2. periksa SHA-256 simulator (tolak bila tak cocok)
-#   3. pasang ke folder pengguna (%LOCALAPPDATA%\sanagi-sdk) + simulator
+#   1. unduh alat `sanagi` (BINER .exe mandiri) + simulator dari GitHub Releases
+#   2. periksa SHA-256 keduanya (tolak bila tak cocok)
+#   3. pasang ke folder pengguna (%LOCALAPPDATA%\sanagi-sdk): simulator, contoh, dokumen
 #   4. tambahkan folder itu ke PATH pengguna supaya `sanagi` dikenali
 # Sesudahnya: sanagi baru game-pertamaku
+#
+# Alat `sanagi` sudah berupa biner .exe mandiri (dikompilasi dengan Nuitka,
+# membawa Python mini sendiri) - developer TIDAK perlu memasang Python.
 #
 # Pengaturan opsional lewat env:
 #   SANAGI_HOME     folder pemasangan (bawaan: %LOCALAPPDATA%\sanagi-sdk)
@@ -18,52 +21,57 @@
 $ErrorActionPreference = 'Stop'
 
 $Repo = 'programmer-iq6-plus/sanagi-sdk'
-$SimTag = 'simulator-api7'
-# SHA-256 bundel simulator Windows (perbarui bila simulator dirilis ulang).
-$SimSha256 = '26d8cf977f46ec2a199b76a405c44df7134e6fce7a8315bf15f3aa690c75af61'
+$Tag = 'simulator-api7'
+# SHA-256 (perbarui bila biner/simulator dirilis ulang).
+$SanagiSha256 = '4850ab93850556a93e3341e07b505aca9d1278a5018201f5376b972292e942f4'  # sanagi-windows.exe
+$SimSha256 = '26d8cf977f46ec2a199b76a405c44df7134e6fce7a8315bf15f3aa690c75af61'     # sanagi-simulator-windows.zip
 $Dir = if ($env:SANAGI_HOME) { $env:SANAGI_HOME } else { Join-Path $env:LOCALAPPDATA 'sanagi-sdk' }
+$DL = "https://github.com/$Repo/releases/download/$Tag"
 
-# --- alat wajib ---
-$py = Get-Command python -ErrorAction SilentlyContinue
-if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
-if (-not $py) { throw 'Perlu Python 3. Pasang dulu dari https://python.org, lalu ulangi.' }
+function Periksa-Sha($berkas, $harapan, $nama) {
+  $got = (Get-FileHash $berkas -Algorithm SHA256).Hash.ToLower()
+  if ($got -ne $harapan.ToLower()) {
+    throw "SHA-256 $nama tak cocok (unduhan rusak atau diubah). diharapkan $harapan, didapat $got"
+  }
+}
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('sanagi_' + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 try {
-  Write-Host 'SanagiOS SDK: mengunduh alat...'
+  Write-Host 'SanagiOS SDK: mengunduh alat sanagi...'
+  Invoke-WebRequest "$DL/sanagi-windows.exe" -OutFile "$tmp\sanagi.exe"
+  Periksa-Sha "$tmp\sanagi.exe" $SanagiSha256 'alat sanagi'
+
+  Write-Host 'Mengunduh simulator...'
+  Invoke-WebRequest "$DL/sanagi-simulator-windows.zip" -OutFile "$tmp\sim.zip"
+  Periksa-Sha "$tmp\sim.zip" $SimSha256 'simulator'
+
+  Write-Host 'Mengunduh contoh & dokumen...'
   Invoke-WebRequest "https://github.com/$Repo/archive/refs/heads/main.zip" -OutFile "$tmp\sdk.zip"
-
-  Write-Host "Mengunduh simulator ($SimTag)..."
-  Invoke-WebRequest "https://github.com/$Repo/releases/download/$SimTag/sanagi-simulator-windows.zip" -OutFile "$tmp\sim.zip"
-
-  Write-Host 'Memeriksa SHA-256 simulator...'
-  $got = (Get-FileHash "$tmp\sim.zip" -Algorithm SHA256).Hash.ToLower()
-  if ($got -ne $SimSha256.ToLower()) {
-    throw "SHA-256 simulator tak cocok (unduhan rusak atau diubah). diharapkan $SimSha256, didapat $got"
-  }
-  Write-Host '  OK.'
 
   Write-Host "Memasang ke $Dir ..."
   if (Test-Path $Dir) { Remove-Item -Recurse -Force $Dir }
-  New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-  Expand-Archive "$tmp\sdk.zip" -DestinationPath $tmp -Force
-  $src = Get-ChildItem -Directory $tmp | Where-Object { $_.Name -like 'sanagi-sdk-*' } | Select-Object -First 1
-  if (-not $src) { throw 'Isi alat tak ditemukan dalam unduhan.' }
-  Copy-Item -Recurse -Force (Join-Path $src.FullName '*') $Dir
   $simDir = Join-Path $Dir 'simulator'
   New-Item -ItemType Directory -Force -Path $simDir | Out-Null
   Expand-Archive "$tmp\sim.zip" -DestinationPath $simDir -Force
+  Expand-Archive "$tmp\sdk.zip" -DestinationPath $tmp -Force
+  $src = Get-ChildItem -Directory $tmp | Where-Object { $_.Name -like 'sanagi-sdk-*' } | Select-Object -First 1
+  if ($src) {
+    foreach ($d in 'contoh', 'dokumen') {
+      $p = Join-Path $src.FullName $d
+      if (Test-Path $p) { Copy-Item -Recurse -Force $p (Join-Path $Dir $d) }
+    }
+  }
+  Copy-Item "$tmp\sanagi.exe" (Join-Path $Dir 'sanagi.exe') -Force
 
   Write-Host ''
   Write-Host "Selesai! Kit terpasang di $Dir"
 
   if ($env:SANAGI_NO_PATH -eq '1') {
-    Write-Host "PATH tidak diubah. Jalankan langsung: $Dir\sanagi.bat baru game-pertamaku"
+    Write-Host "PATH tidak diubah. Jalankan langsung: $Dir\sanagi.exe baru game-pertamaku"
   } else {
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-    $sudah = ($userPath -split ';') -contains $Dir
-    if (-not $sudah) {
+    if (($userPath -split ';') -notcontains $Dir) {
       $newPath = if ([string]::IsNullOrEmpty($userPath)) { $Dir } else { "$userPath;$Dir" }
       [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
     }

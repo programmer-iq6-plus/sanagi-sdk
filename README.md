@@ -10,7 +10,7 @@ sebelum tampil.
 
 ## Pasang (satu baris)
 
-Perlu **Python 3** lebih dulu. Lalu cukup tempel satu baris:
+**Tidak perlu memasang Python** — alat `sanagi` sudah berupa biner mandiri. Cukup tempel satu baris:
 
 **Windows (PowerShell):**
 
@@ -24,18 +24,19 @@ irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang
 curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
 ```
 
-Pemasang mengunduh alat `sanagi` + simulator (diperiksa SHA-256-nya), memasang ke folder
-pengguna, lalu menambahkan `sanagi` ke PATH. **Buka terminal baru**, lalu langsung:
+Pemasang mengunduh biner `sanagi` + simulator (keduanya diperiksa SHA-256-nya), memasang ke
+folder pengguna, lalu menambahkan `sanagi` ke PATH. **Buka terminal baru**, lalu langsung:
 
 ```
 sanagi baru game-pertamaku
 sanagi jalan game-pertamaku
 ```
 
-> Pasang manual (tanpa pemasang): salin repo ini, lalu unduh simulator dari
+> **Dari sumber (butuh Python 3):** biner `sanagi` dikompilasi dari `sanagi.py` + `alat/` di repo
+> ini. Untuk memakai langsung dari sumber, salin repo lalu jalankan `python3 sanagi.py ...`
+> (`./sanagi` di Linux/macOS, `sanagi.bat` di Windows), dan unduh simulator dari
 > [Releases](https://github.com/programmer-iq6-plus/sanagi-sdk/releases) ke folder
-> [`simulator/`](simulator/) — lihat [`simulator/BACA.md`](simulator/BACA.md). Jalankan
-> dengan `./sanagi` (Linux/macOS) atau `sanagi` (Windows).
+> [`simulator/`](simulator/) — lihat [`simulator/BACA.md`](simulator/BACA.md).
 
 ## Mulai cepat
 

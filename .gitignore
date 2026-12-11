@@ -9,6 +9,15 @@ simulator/*
 __pycache__/
 *.pyc
 
+# Biner hasil kompilasi Nuitka (diterbitkan di Releases, bukan di Git)
+/sanagi-linux
+/sanagi-windows.exe
+/sanagi.exe
+/sanagi.bin
+*.build/
+*.dist/
+*.onefile-build/
+
 # Berkas sistem
 .DS_Store
 Thumbs.db

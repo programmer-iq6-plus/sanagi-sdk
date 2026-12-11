@@ -16,7 +16,7 @@ Daftar lengkap fungsi ada di [API_GAME.md](API_GAME.md). Panduan ini adalah jala
 
 ## 0. Pasang kit
 
-Perlu **Python 3** lebih dulu. Lalu cukup tempel satu baris:
+**Tidak perlu memasang Python** — alat `sanagi` sudah berupa biner mandiri. Cukup tempel satu baris:
 
 **Windows (PowerShell):**
 
@@ -30,27 +30,28 @@ irm https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang
 curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
 ```
 
-Pemasang mengunduh alat `sanagi` + simulator (diperiksa SHA-256-nya), memasang ke folder
-pengguna, lalu menambahkan perintah `sanagi` ke PATH. **Buka terminal baru** setelahnya.
+Pemasang mengunduh biner `sanagi` + simulator (keduanya diperiksa SHA-256-nya), memasang ke
+folder pengguna, lalu menambahkan perintah `sanagi` ke PATH. **Buka terminal baru** setelahnya.
 
 Isi kit yang terpasang:
 
+Kit terpasang di `~/.sanagi-sdk` (Linux/macOS) atau `%LOCALAPPDATA%\sanagi-sdk` (Windows),
+dan perintah `sanagi` sudah ada di PATH. Isinya:
+
 ```
-sanagi / sanagi.bat   alat utama (perintah: baru, jalan, cek, bungkus)
-alat/                 game_baru.py, buat_paket.py (alat Python)
-contoh/               contoh game lengkap: hitung_buah (kuis), jalan_jalan (panggung),
-                      nonton_video (playlist video)
-dokumen/              panduan ini + API_GAME.md
+sanagi (sanagi.exe)   biner alat utama (perintah: baru, jalan, cek, bungkus)
 simulator/            program SanagiOS untuk PC + aset bawaan (font, suara, emoji)
+contoh/               contoh game: hitung_buah (kuis), jalan_jalan (panggung), nonton_video
+dokumen/              panduan ini + API_GAME.md
 ```
 
 > **Linux/WSL:** bila memakai simulator versi Linux, pasang pustaka sistem ini sekali saja:
 > `sudo apt install libsdl2-2.0-0 liblua5.4-0 libsqlite3-0 libzip4t64 libavformat60 libavcodec60 libswscale7 libswresample4 libavutil58`
 
-Coba dulu contohnya:
+Coba dulu contoh yang ada di folder kit, misalnya (Linux/macOS):
 
 ```
-sanagi jalan contoh/hitung_buah
+sanagi jalan ~/.sanagi-sdk/contoh/hitung_buah
 ```
 
 ## 1. Halo dunia

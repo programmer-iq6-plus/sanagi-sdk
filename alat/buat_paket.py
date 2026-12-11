@@ -57,12 +57,15 @@ def tulis_lua_string(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def main():
-    if len(sys.argv) < 2:
-        sys.exit(__doc__ or "pakai: buat_paket.py <folder_game> [keluaran.sanagi]")
-    folder = sys.argv[1].rstrip("/")
+def main(argv=None):
+    # argv: daftar argumen tanpa nama program (lihat game_baru.py). Bila None,
+    # ambil dari sys.argv; alat `sanagi` mengopernya langsung (satu proses).
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if len(argv) < 1:
+        sys.exit("pakai: sanagi bungkus <folder_game> [keluaran.sanagi]")
+    folder = argv[0].rstrip("/")
     nama_folder = os.path.basename(os.path.abspath(folder))
-    keluaran = sys.argv[2] if len(sys.argv) > 2 else nama_folder + ".sanagi"
+    keluaran = argv[1] if len(argv) > 1 else nama_folder + ".sanagi"
 
     # 1. Periksa folder.
     if not re.fullmatch(r"[a-z0-9_]{1,48}", nama_folder):

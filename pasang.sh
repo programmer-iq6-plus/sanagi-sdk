@@ -6,11 +6,14 @@
 #   curl -fsSL https://raw.githubusercontent.com/programmer-iq6-plus/sanagi-sdk/main/pasang.sh | sh
 #
 # Yang dilakukan:
-#   1. unduh alat `sanagi` (dari repo) + simulator (dari GitHub Releases)
-#   2. periksa SHA-256 simulator (tolak bila tak cocok)
-#   3. pasang ke folder pengguna (~/.sanagi-sdk) + simulator di dalamnya
-#   4. buat perintah `sanagi` di ~/.local/bin dan tambahkan ke PATH
+#   1. unduh alat `sanagi` (BINER mandiri) + simulator dari GitHub Releases
+#   2. periksa SHA-256 keduanya (tolak bila tak cocok)
+#   3. pasang ke folder pengguna (~/.sanagi-sdk): simulator, contoh, dokumen
+#   4. pasang perintah `sanagi` ke ~/.local/bin dan tambahkan ke PATH
 # Sesudahnya: `sanagi baru game-pertamaku`
+#
+# Alat `sanagi` sudah berupa biner mandiri (dikompilasi dengan Nuitka, membawa
+# Python mini sendiri) — developer TIDAK perlu memasang Python.
 #
 # Pengaturan opsional lewat env:
 #   SANAGI_HOME    folder pemasangan (bawaan: ~/.sanagi-sdk)
@@ -20,15 +23,13 @@
 set -eu
 
 REPO="programmer-iq6-plus/sanagi-sdk"
-SIM_TAG="simulator-api7"
-# SHA-256 bundel simulator Linux (perbarui bila simulator dirilis ulang).
-SIM_SHA256="d32564c0644b9c43163ab25d770bd92b169f4293a383078e2100f6f717efaf7d"
+TAG="simulator-api7"
+# SHA-256 (perbarui bila biner/simulator dirilis ulang).
+SANAGI_SHA256="f7bc1fd4916c6202c0d562509ba5b9a5e1da80441e8a8b1baf2341d6f4dffd0d"  # sanagi-linux
+SIM_SHA256="d32564c0644b9c43163ab25d770bd92b169f4293a383078e2100f6f717efaf7d"     # sanagi-simulator-linux.tar.gz
 DIR="${SANAGI_HOME:-$HOME/.sanagi-sdk}"
 BIN="${SANAGI_BIN:-$HOME/.local/bin}"
-
-# --- alat wajib ---
-command -v python3 >/dev/null 2>&1 || {
-  echo "Perlu Python 3. Pasang dulu python3, lalu ulangi." >&2; exit 1; }
+DL="https://github.com/$REPO/releases/download/$TAG"
 
 unduh() {  # unduh <url> <tujuan>
   if command -v curl >/dev/null 2>&1; then curl -fsSL "$1" -o "$2"
@@ -42,46 +43,47 @@ hitung_sha256() {  # hitung_sha256 <berkas> -> cetak hash
   else echo ""; fi
 }
 
+periksa_sha() {  # periksa_sha <berkas> <harapan> <nama>
+  got="$(hitung_sha256 "$1")"
+  [ -n "$got" ] || { echo "Tak ada sha256sum/shasum untuk verifikasi." >&2; exit 1; }
+  if [ "$got" != "$2" ]; then
+    echo "GAGAL: SHA-256 $3 tak cocok (unduhan rusak atau diubah)." >&2
+    echo "  diharapkan: $2" >&2
+    echo "  didapat   : $got" >&2
+    exit 1
+  fi
+}
+
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
 
-echo "SanagiOS SDK: mengunduh alat..."
+echo "SanagiOS SDK: mengunduh alat sanagi..."
+unduh "$DL/sanagi-linux" "$TMP/sanagi"
+periksa_sha "$TMP/sanagi" "$SANAGI_SHA256" "alat sanagi"
+
+echo "Mengunduh simulator..."
+unduh "$DL/sanagi-simulator-linux.tar.gz" "$TMP/sim.tar.gz"
+periksa_sha "$TMP/sim.tar.gz" "$SIM_SHA256" "simulator"
+
+echo "Mengunduh contoh & dokumen..."
 unduh "https://github.com/$REPO/archive/refs/heads/main.tar.gz" "$TMP/sdk.tar.gz"
 
-echo "Mengunduh simulator ($SIM_TAG)..."
-unduh "https://github.com/$REPO/releases/download/$SIM_TAG/sanagi-simulator-linux.tar.gz" "$TMP/sim.tar.gz"
-
-echo "Memeriksa SHA-256 simulator..."
-GOT="$(hitung_sha256 "$TMP/sim.tar.gz")"
-[ -n "$GOT" ] || { echo "Tak ada sha256sum/shasum untuk verifikasi." >&2; exit 1; }
-if [ "$GOT" != "$SIM_SHA256" ]; then
-  echo "GAGAL: SHA-256 simulator tak cocok (unduhan rusak atau diubah)." >&2
-  echo "  diharapkan: $SIM_SHA256" >&2
-  echo "  didapat   : $GOT" >&2
-  exit 1
-fi
-echo "  OK."
-
 echo "Memasang ke $DIR ..."
-rm -rf "$DIR"; mkdir -p "$DIR"
-tar -xzf "$TMP/sdk.tar.gz" -C "$TMP"
-SRC="$(find "$TMP" -maxdepth 1 -type d -name 'sanagi-sdk-*' | head -n1)"
-[ -n "$SRC" ] || { echo "Isi alat tak ditemukan dalam unduhan." >&2; exit 1; }
-cp -R "$SRC"/. "$DIR"/
-mkdir -p "$DIR/simulator"
+rm -rf "$DIR"; mkdir -p "$DIR/simulator"
 tar -xzf "$TMP/sim.tar.gz" -C "$DIR/simulator"
 chmod +x "$DIR/simulator/sanagi-simulator" 2>/dev/null || true
+tar -xzf "$TMP/sdk.tar.gz" -C "$TMP"
+SRC="$(find "$TMP" -maxdepth 1 -type d -name 'sanagi-sdk-*' | head -n1)"
+if [ -n "$SRC" ]; then
+  for d in contoh dokumen; do [ -d "$SRC/$d" ] && cp -R "$SRC/$d" "$DIR/"; done
+fi
 
-# --- perintah `sanagi` di PATH ---
 mkdir -p "$BIN"
-cat > "$BIN/sanagi" <<EOF
-#!/bin/sh
-exec python3 "$DIR/sanagi.py" "\$@"
-EOF
+cp "$TMP/sanagi" "$BIN/sanagi"
 chmod +x "$BIN/sanagi"
 
 echo ""
-echo "Selesai! Alat terpasang: $BIN/sanagi (kit di $DIR)"
+echo "Selesai! Alat terpasang: $BIN/sanagi (simulator & contoh di $DIR)"
 
 if [ "${SANAGI_NO_PATH:-0}" = "1" ]; then
   echo "PATH tidak diubah. Jalankan langsung: $BIN/sanagi baru game-pertamaku"
