@@ -38,6 +38,8 @@ Sesudahnya kamu punya satu perintah: **`sanagi`**.
 ```
 sanagi baru <nama> ["Judul"]   buat folder game baru dari templat
 sanagi jalan <folder>          jalankan game di simulator (muat ulang otomatis saat disimpan)
+       --meter                 + tampilkan FPS, waktu frame, dan memori game
+       --ukuran 1872x1177      + coba ukuran jendela lain
 sanagi cek <folder>            periksa game sebelum dibagikan
 sanagi bungkus <folder>        bungkus jadi paket <nama>.sanagi
 ```
@@ -66,7 +68,7 @@ sanagi baru hitung_apel "Hitung Apel"
 
 Hasilnya folder `hitung_apel/` berisi:
 
-- `info.lua`: data kartu game di desktop (judul, usia, topik, warna ikon, `api = 7`).
+- `info.lua`: data kartu game di desktop (judul, usia, topik, warna ikon, `api = 8`).
 - `main.lua`: game kecil yang **sudah bisa dimainkan** (klik bintang sebanyak-banyaknya).
 
 Jalankan:
@@ -163,6 +165,7 @@ di awal, lalu tampilkan bergantian:
 local lembar = muat_gambar("anak.png")          -- 4 pose, masing-masing 64 x 96
 local pose = {}
 for i = 0, 3 do pose[i + 1] = potongan(lembar, i * 64, 0, 64, 96) end
+lepas_gambar(lembar)                            -- potongan itu salinan, lembarnya tak dipakai lagi
 
 local waktu = 0
 setiap_frame(function(dt) waktu = waktu + dt end)
@@ -175,6 +178,68 @@ end)
 ```
 
 PNG sprite bisa dibuat di aplikasi gambar piksel seperti Aseprite, LibreSprite, atau Krita.
+
+### Supaya gerakan mulus: 30, 15, atau 10 pose per detik
+
+SanagiOS berputar **30 kali per detik**. Buat animasi dengan jumlah pose yang membagi rata angka
+itu: 30, 15, atau 10 pose per detik. Animasi 24 pose per detik (kebiasaan film) tidak pas: empat
+pose tampil sekali, lalu satu pose tampil dua kali, berulang terus. FPS di meteran tetap bagus,
+tetapi mata melihat gerakan tersendat.
+
+> Analogi: membagi 24 kue ke 30 anak. Selalu ada yang kebagian lain sendiri.
+
+Untuk animasi 30 pose per detik, majukan **satu pose setiap putaran**, jangan membulatkan waktu.
+Waktu suara cukup dipakai untuk mengoreksi kalau sudah meleset jauh:
+
+```lua
+local LAJU = 30                                -- pose per detik
+local waktu, nomor = 0, 0                      -- waktu = ikut suara, nomor = pose sekarang
+
+setiap_frame(function(dt)
+  waktu = waktu + dt / 1000
+  nomor = nomor + 1                            -- satu putaran = satu pose
+  local tuju = waktu * LAJU
+  if math.abs(tuju - nomor) > 1.5 then         -- tertinggal / kecepatan: kejar
+    nomor = math.floor(tuju + 0.5)
+  end
+end)
+```
+
+Siklus jalan 20 pose di 24 pose per detik sama lamanya dengan 25 pose di 30 pose per detik, jadi
+cukup membuat ulang siklus itu dengan 25 pose. Hindari juga pose yang ditahan tidak rata (1, 3, 2,
+5 putaran bergantian) di tengah gerakan.
+
+### Game dengan banyak gambar: muat per adegan
+
+Memori gambar dibatasi 64 MB, dan yang dihitung **bukan ukuran file PNG**, melainkan
+`lebar x tinggi x 4` byte. Satu latar 1024 x 600 = 2,3 MB, jadi 28 latar saja sudah penuh.
+
+> Analogi: panggung teater. Properti babak 1 diangkut keluar dulu sebelum properti babak 2
+> dibawa masuk. Kalau semua properti dari semua babak ditumpuk di panggung, panggungnya penuh.
+
+```lua
+local adegan = {}                                  -- gambar milik adegan yang sedang tampil
+
+local function buka_adegan(daftar_file)
+  for _, g in pairs(adegan) do lepas_gambar(g) end -- 1. kembalikan memori adegan lama
+  adegan = {}
+  for _, nama in ipairs(daftar_file) do            -- 2. muat yang dibutuhkan saja
+    adegan[nama] = muat_gambar(nama .. ".png")
+  end
+end
+
+buka_adegan({"kebun", "pohon", "apel"})            -- panggil lagi saat pindah adegan
+```
+
+`lepas_gambar` ada **sejak API 8**, jadi tulis `api = 8` di `info.lua`. Setelah dilepas, gambar itu
+tidak boleh dilukis lagi; muat ulang kalau dibutuhkan. Tips lain supaya hemat:
+
+- Simpan PNG sebesar ukuran tampilnya. Gambar 2048 x 2048 yang ditampilkan 200 x 200 tetap
+  memakan 16 MB.
+- Potong tepi bening yang tidak perlu: piksel bening juga memakan memori dan waktu lukis.
+- Gambar yang muncul di semua adegan (tokoh utama, tombol) cukup dimuat sekali di awal dan
+  jangan dimasukkan ke daftar adegan.
+- Memuat gambar besar butuh waktu. Lakukan saat pindah adegan, bukan di tengah gerakan.
 
 ## 4. Tombol keyboard dan sentuhan
 
@@ -311,11 +376,35 @@ Error yang sering muncul saat mulai:
   bagian yang tidak berubah **sekali** ke kanvas (`buat_kanvas` + `gambar_ke`), lalu tempel
   kanvasnya dengan `gambar_di`.
 
+- `memori gambar game ini penuh`: gambar yang dimuat lebih dari 64 MB. Muat per adegan
+  (bagian 3, "Game dengan banyak gambar").
+- `gambar ... sudah dilepas`: gambar dilukis setelah `lepas_gambar`. Muat lagi dulu, atau hapus
+  dari daftar yang dilukis.
+
+### Kalau game terasa patah-patah
+
+```
+sanagi jalan hitung_apel --meter
+```
+
+Meteran tampil di pojok kanan bawah: FPS, jarak antar-frame (rata-rata dan **terlama**), lama
+kode Lua, lama melukis, RAM, memori Lua, serta memori dan jumlah gambar. Ringkasannya juga
+ditulis ke terminal setiap 5 detik supaya mudah disalin. Cara membacanya:
+
+- **FPS sekitar 30** sudah penuh: SanagiOS memang berjalan 30 frame per detik.
+- FPS dan jeda bagus tetapi gerakan tetap tersendat = pose animasinya yang tidak rata. Lihat
+  bagian 3, "Supaya gerakan mulus".
+- **Jeda terlama** jauh di atas 33 ms = ada sentakan. Lihat apakah `Lua` atau `lukis` yang besar.
+- `Lua` besar: ada pekerjaan berat di satu frame, sering kali memuat gambar atau suara besar.
+- `lukis` besar: terlalu banyak gambar besar bertumpuk. Gabungkan latar yang diam ke satu kanvas.
+- Memori gambar terus naik setiap pindah adegan: ada gambar yang lupa dilepas.
+
 Di laptop anak, error membuat game ditutup dengan pesan ramah. Jadi pastikan game bebas error
 di simulator dulu.
 
 Batas yang dijaga SanagiOS (rincian di API_GAME.md bagian 4): satu bagian kode maks 1 detik
-(file `main.lua` dari atas sampai bawah maks 3 detik), memori 32 MB, 4000 lukisan per frame.
+(file `main.lua` dari atas sampai bawah maks 3 detik), memori Lua 32 MB,
+gambar 64 MB (`lebar x tinggi x 4` byte per gambar), 4000 lukisan per frame.
 Pekerjaan berat dipecah dengan `nanti()` atau `setiap_frame()`.
 
 Game **tidak bisa** membaca/menulis file, membuka koneksi internet sendiri, atau menjalankan
@@ -334,7 +423,7 @@ tulis di `main.lua`, fungsi terlarang, dan file yang mencurigakan. Contoh hasil:
 ```
 Memeriksa .../hitung_apel
   PERINGATAN : topik "olahraga" tidak dikenal desktop (bahasa, matematika, sains, logika)
-  MASALAH    : info.lua belum menulis `api = 7`
+  MASALAH    : info.lua belum menulis `api = 8`
   MASALAH    : main.lua:2 memakai `io` yang tidak tersedia di SanagiOS
 Hasil: 2 masalah, 1 peringatan. Perbaiki MASALAH sebelum dibungkus.
 ```
@@ -360,11 +449,11 @@ foldernya di simulator. Rinciannya ada di API_GAME.md bagian 6.
 
 ## 10. Belajar dari contoh
 
-Ada dua contoh lengkap di folder `contoh/`, setiap bagiannya diberi komentar:
+Ada tiga contoh lengkap di folder `contoh/`, setiap bagiannya diberi komentar:
 
 - `contoh/hitung_buah/`: game kuis. Layar judul, soal acak, sentuhan dan tombol angka, suara
   benar/salah, efek membesar dengan kamera, bintang yang tersimpan, papan juara, dan progres untuk Laporan Belajar orang tua.
-- `contoh/jalan_jalan/`: game panggung. Tokoh dari sprite sheet berjalan di taman yang lebih
+- `contoh/jalan_jalan/`: game panggung. Tokoh dari sprite sheet (lembarnya dilepas setelah dipotong) berjalan di taman yang lebih
   lebar dari layar (kamera mengikuti), latar dilukis sekali ke kanvas, siang/malam dengan
   cahaya lampu (`atur_campur("kali")` dan `"tambah"`), dan balon kata buatan sendiri di file
   terpisah yang dimuat dengan `pakai("pustaka/balon")`.

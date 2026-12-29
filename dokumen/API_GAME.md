@@ -1,7 +1,7 @@
 # Kontrak API Game SanagiOS
 
-**Versi API sekarang: 7.** **Status: EDISI STABIL** (dikunci sejak API 7, 2026-12-10): game yang
-ditulis untuk API 7 akan tetap berjalan di semua SanagiOS sesudahnya.
+**Versi API sekarang: 8.** **Status: EDISI STABIL** (dikunci sejak API 7, 2026-12-10): game yang
+ditulis untuk API 7 atau sesudahnya akan tetap berjalan di semua SanagiOS berikutnya.
 
 > Dokumen publik untuk kreator game (ikut dibagikan di kit pengembang). Jangan menulis nama
 > file kode atau cara kerja internal SanagiOS di sini.
@@ -45,15 +45,16 @@ tidak bisa memanggil fungsi. Semua kolom opsional.
 | `warna`, `warna2` | Gradien kotak ikon `0xRRGGBB` | biru, `warna` digelapkan |
 | `urutan` | Posisi di desktop, kecil = lebih dulu | 100 |
 | `versi` | Versi game sendiri, tampil di kartu | `"0.1.0"` |
-| **`api`** | **Versi API game ini. Wajib, tulis `api = 7`** | **1** (tidak dijalankan) |
+| **`api`** | **Versi API game ini. Wajib, contoh `api = 8`** | **1** (tidak dijalankan) |
 | `izin` | Izin yang dibutuhkan game, contoh `izin = { "internet" }` (sejak API 5). Lihat "Izin game" di bawah | tanpa izin |
 
 ### Aturan `api`
 
-- Tulis `api = 7` (versi sekarang), atau versi API terkecil yang memuat semua fungsi yang
-  dipakai game (lihat bagian 7).
+- Tulis `api = 8` (versi sekarang), atau versi API terkecil yang memuat semua fungsi yang
+  dipakai game (lihat bagian 7). Game `api = 7` juga jalan di laptop yang SanagiOS-nya belum
+  diperbarui ke API 8.
 - SanagiOS menjalankan game dengan `api` di antara versi tertua yang masih didukung dan versi
-  sekarang (saat ini 7 sampai 7). Versi tertua selalu 7: game draf (`api` 1-6) harus diperbarui. Di luar rentang itu game **tidak dijalankan**: anak melihat pesan
+  sekarang (saat ini 7 sampai 8). Versi tertua selalu 7: game draf (`api` 1-6) harus diperbarui. Di luar rentang itu game **tidak dijalankan**: anak melihat pesan
   "Permainan ini butuh SanagiOS versi baru" (api terlalu baru) atau "Permainan ini dibuat untuk
   SanagiOS lama" (api terlalu lama), dan log mencatat alasannya.
 - Game tanpa `api` dianggap `api = 1` dan tidak dijalankan lagi.
@@ -102,7 +103,10 @@ Game yang memakai fungsi tambahan dari versi yang lebih baru wajib menulis `api`
 itu; SanagiOS yang lebih lama akan menolaknya dengan pesan "butuh SanagiOS versi baru", bukan
 berhenti di tengah permainan.
 
-## 3. Fungsi yang boleh dipakai (API versi 7)
+Ingin memakai fungsi baru **jika ada**, tetapi tetap jalan di SanagiOS lama? Tulis versi API
+yang lama dan periksa dulu: `if lepas_gambar then lepas_gambar(g) end`.
+
+## 3. Fungsi yang boleh dipakai (API versi 8)
 
 SanagiOS hanya menyediakan **panggung**: layar, alat gambar, suara, masukan, dan pengaman.
 Semua isi (karakter, tata letak, cahaya, balon kata, cerita) dibuat oleh game sendiri.
@@ -123,7 +127,8 @@ end)
 
 Sekitar 30 kali per detik SanagiOS memanggil `setiap_frame(dt)`, lalu `saat_gambar()`. Tidak ada
 objek yang disimpan di layar: yang tampil adalah apa yang dilukis `saat_gambar` di frame itu.
-Tombol, sentuhan, dan `nanti()` cukup mengubah status; frame berikutnya otomatis
+Animasi paling mulus memakai 30, 15, atau 10 pose per detik (bukan 24), supaya setiap pose tampil
+sama lama. Tombol, sentuhan, dan `nanti()` cukup mengubah status; frame berikutnya otomatis
 menampilkannya. Jika `saat_gambar` melukis hal yang persis sama dengan frame sebelumnya,
 SanagiOS tidak menggambar ulang layar, jadi game yang diam tetap hemat baterai.
 
@@ -187,13 +192,52 @@ pulihkan_kamera()
 
 | Fungsi | Keterangan |
 | --- | --- |
-| `muat_gambar(file)` | Muat PNG sekali, mengembalikan gambar `g`, atau `nil` jika file tidak ada (nama filenya dicatat di log sebagai peringatan). Memuat file yang sama lagi mengembalikan `g` yang sama. Maks 2048 x 2048 piksel |
-| `potongan(g, x, y, lebar, tinggi)` | Gambar baru dari sebagian `g`. Untuk **sprite sheet**: satu PNG berisi banyak pose berjajar, dipotong sekali di awal |
+| `muat_gambar(file)` | Muat PNG sekali, mengembalikan gambar `g`, atau `nil` jika file tidak ada (nama filenya dicatat di log sebagai peringatan). Memuat file yang sama lagi mengembalikan `g` yang sama (selama belum dilepas). Maks 2048 x 2048 piksel |
+| `potongan(g, x, y, lebar, tinggi)` | Gambar baru dari sebagian `g`. Untuk **sprite sheet**: satu PNG berisi banyak pose berjajar, dipotong sekali di awal. Potongan adalah **salinan**: `g` asalnya boleh dilepas sesudahnya |
+| `lepas_gambar(g)` | **Sejak API 8.** Buang gambar, potongan, atau kanvas dari memori karena tidak dipakai lagi. Mengembalikan `true`, atau `false` jika `g` sudah pernah dilepas. Rinciannya di bawah |
 | `ukuran_gambar(g)` | Mengembalikan `lebar, tinggi` |
 | `buat_kanvas(lebar, tinggi)` | Gambar kosong (bening) yang bisa dilukis sendiri |
 | `gambar_ke(kanvas, fungsi)` | Kosongkan kanvas, lalu semua lukisan di dalam `fungsi` masuk ke kanvas. Lakukan **sekali** (misalnya latar yang rumit), lalu tempel kanvas setiap frame dengan `gambar_di`: jauh lebih ringan daripada melukis ulang semuanya |
 
-Muat gambar dan buat kanvas di bagian atas `main.lua` (sekali), bukan di dalam `saat_gambar`.
+Muat gambar dan buat kanvas **sekali**, bukan di setiap `saat_gambar`: di bagian atas `main.lua`
+untuk gambar yang selalu dipakai, atau saat adegannya dibuka untuk game bergambar banyak.
+
+**Berapa memori satu gambar?** `lebar x tinggi x 4` byte, **bukan** ukuran file PNG-nya. PNG itu
+seperti baju di koper vakum: filenya kecil, tetapi harus dibentangkan penuh sebelum bisa
+dilukis. Latar 1024 x 600 memakai 2,3 MB walaupun filenya hanya 200 KB; latar 2048 x 2048
+memakai 16 MB. Bagian yang bening juga dihitung. Batasnya 64 MB (bagian 4), dan `potongan` serta
+kanvas ikut dihitung karena punya pikselnya sendiri.
+
+**Kapan memori itu kembali?** Gambar tetap di memori sampai dilepas dengan `lepas_gambar(g)`
+atau sampai game ditutup. Mengisi variabelnya dengan `nil` **tidak** mengembalikan memori gambar.
+
+Aturan `lepas_gambar(g)` (sejak API 8):
+
+- Memori kembali saat itu juga, atau paling lambat setelah frame yang memakainya tidak tampil lagi.
+- Aman dipanggil kapan saja, juga di dalam `saat_gambar`: yang sudah dilukis di frame itu tetap
+  tampil. Setelah dilepas, `g` tidak boleh dipakai lagi; memakainya = error "sudah dilepas".
+- `g` lama tidak pernah berubah menjadi gambar lain, walaupun tempatnya sudah diisi gambar baru.
+- `muat_gambar` dengan file yang sama sesudahnya memuat ulang dari file dan memberi `g` **baru**.
+- `muat_gambar` file yang sama dari dua tempat memberi `g` yang sama, jadi sekali dilepas,
+  dilepas untuk keduanya.
+- Melepas dua kali tidak apa-apa (`false`). Yang bukan gambar = error. Kanvas yang sedang dilukis
+  `gambar_ke` belum bisa dilepas (error). Video ditutup dengan `v:tutup()`, bukan fungsi ini.
+
+Pola untuk game bergambar banyak, muat per adegan:
+
+```lua
+local adegan = {}                                  -- gambar milik adegan yang sedang tampil
+
+local function buka_adegan(daftar_file)
+  for _, g in pairs(adegan) do lepas_gambar(g) end -- 1. kembalikan memori adegan lama
+  adegan = {}
+  for _, nama in ipairs(daftar_file) do            -- 2. muat yang dibutuhkan saja
+    adegan[nama] = muat_gambar(nama .. ".png")
+  end
+end
+
+buka_adegan({"kebun", "pohon", "apel"})
+```
 
 ### Tulisan
 
@@ -400,7 +444,7 @@ jaringan, atau menjalankan program lain.
 | Waktu satu panggilan fungsi game (tombol, sentuh, `nanti`, frame, gambar) | 1 detik | Error "berjalan terlalu lama" |
 | Perintah melukis dalam satu frame | 4000 | Error "terlalu banyak perintah gambar dalam satu frame" |
 | Huruf yang ditulis dalam satu frame | 64 KB | Error "terlalu banyak tulisan dalam satu frame" |
-| Gambar (`muat_gambar`, `potongan`, `buat_kanvas`) | 1023 buah, total 64 MB | Error "terlalu banyak gambar" / "memori gambar game ini penuh" |
+| Gambar (`muat_gambar`, `potongan`, `buat_kanvas`) | 1023 buah, total 64 MB | Error "terlalu banyak gambar" / "memori gambar game ini penuh". Dihitung `lebar x tinggi x 4` byte per gambar; kembalikan dengan `lepas_gambar` (sejak API 8). Gambar cermin (skala negatif) tidak menambah hitungan |
 | Ukuran satu gambar atau kanvas | 2048 x 2048 piksel | Error "gambar terlalu besar" |
 | Video terbuka bersamaan (`buka_video`) | 4 | Error "terlalu banyak video terbuka" (tutup dulu dengan `v:tutup()`) |
 | Ukuran gambar video | `.mpg` maks 1280 x 720 (lebih besar ditolak); format lain diperkecil otomatis ke 1280 x 720. Memakai jatah memori gambar di atas | `nil, pesan` / `v:galat()` |
@@ -432,8 +476,9 @@ Kit pengembang berisi simulator SanagiOS untuk PC (Linux/WSL). Analogi: **panggu
 sebelum pentas. Di sini kreator bisa mencoba game sesering mungkin tanpa memasangnya.
 
 ```
-sanagi jalan nama_game     # mode kreator
-sanagi cek nama_game       # pemeriksa game
+sanagi jalan nama_game            # mode kreator
+sanagi jalan nama_game --meter    # + meteran kinerja
+sanagi cek nama_game              # pemeriksa game
 ```
 
 **Mode kreator** (`sanagi jalan`):
@@ -445,6 +490,23 @@ sanagi cek nama_game       # pemeriksa game
 - `Enter` = jalankan lagi, `Esc` = keluar.
 - Progres `simpan.*` di simulator terpisah dari progres anak sungguhan.
 - Semua pengaman di bagian 4 tetap berlaku, sama seperti di laptop anak.
+- `--ukuran 1872x1177` mencoba ukuran jendela lain (minimal 1024x600).
+
+**Meteran kinerja** (`--meter`), seperti dasbor mobil: angka di pojok kanan bawah, diperbarui dua
+kali per detik, dan ringkasan `[meter] ...` di terminal serta log setiap 5 detik.
+
+| Angka | Arti | Yang wajar |
+| --- | --- | --- |
+| FPS | Frame per detik | sekitar 30 (batas atas, bukan 60) |
+| jeda rata-rata / terlama | Jarak antar-frame dalam ms. Terlama = 5 detik terakhir; inilah yang terasa sebagai sentakan | sekitar 33 / di bawah 50 |
+| Lua | Lama `setiap_frame` + `saat_gambar` (rata-rata/terlama) | beberapa ms |
+| lukis, kirim | Lama melukis layar, lalu mengirimnya ke jendela | bersama Lua di bawah 33 ms |
+| RAM | Memori seluruh program simulator | - |
+| memori Lua | Variabel game | batas 32 MB |
+| gambar | Memori dan jumlah gambar yang belum dilepas | batas 64 MB, 1023 buah |
+| cermin | Simpanan sementara untuk gambar berskala negatif, dikelola SanagiOS | tidak dihitung ke batas |
+
+PC biasanya jauh lebih cepat daripada laptop anak, jadi sisakan ruang yang lega.
 
 **Pemeriksa game** (`sanagi cek`), seperti guru yang memeriksa PR sebelum dikumpulkan:
 
@@ -454,6 +516,7 @@ sanagi cek nama_game       # pemeriksa game
 | `main.lua` ada dan tidak ada salah tulis (syntax) | MASALAH |
 | `info.lua` bisa dibaca, `jenjang` sah, `api` ditulis dan masih dijalankan simulator ini | MASALAH |
 | `info.lua` belum ada / belum menulis `nama`, `topik` tidak dikenal | peringatan |
+| Memakai fungsi yang lebih baru daripada `api` di `info.lua` (contoh `lepas_gambar` dengan `api = 7`) | peringatan |
 | Memakai fungsi yang tidak tersedia (`io.`, `os.`, `require`, `load`, dan lainnya di bagian 3) | MASALAH |
 | Symlink, nama file aneh/terlalu panjang, file terlalu besar | MASALAH |
 | File `.png` / `.wav` yang isinya bukan PNG / WAV | MASALAH |
@@ -550,6 +613,7 @@ Sidik jari memastikan paket **tidak rusak atau diubah** setelah dibuat; segel me
 | 5 | 2026-12-10 | **Izin game.** Kolom baru `izin` di `info.lua` (izin pertama: `"internet"`). Video dari internet (`buka_video("https://...")`) kini hanya untuk game yang meminta izin `"internet"` dan disetujui orang tua; sebelumnya diizinkan untuk semua game. Game `api` 3-4 tetap berjalan, tetapi tidak bisa memutar video dari internet sampai menulis `izin` |
 | 6 | 2026-12-10 | **Laporan Belajar.** Fungsi baru `simpan.progres(teks, persen?)`: game melaporkan "sampai mana" anak untuk Laporan Belajar orang tua. Lama bermain dicatat SanagiOS sendiri (game tidak perlu apa-apa). Game `api` 3-5 tetap berjalan |
 | 7 | 2026-12-10 | **EDISI STABIL PERTAMA: kontrak dikunci** (bagian 2, "Edisi Stabil"). Perapian nama sebelum dikunci: kamera `geser`, `putar`, `skala` menjadi `geser_kamera`, `putar_kamera`, `skala_kamera` (seragam dengan `simpan_kamera`/`pulihkan_kamera`, dan `putar` tidak lagi tertukar dengan `v:putar()` video); video `v:memuat()` menjadi `v:sedang_memuat()` dan `v:ulangi(ya)` menjadi `v:atur_ulangi(ya)`. Fungsi lain tidak berubah. Game draf `api` 1-6 tidak dijalankan lagi; ganti nama tiga fungsi kamera dan dua fungsi video itu, lalu tulis `api = 7` |
+| 8 | 2026-12-30 | **Melepas gambar.** Fungsi baru `lepas_gambar(g)`: mengembalikan memori gambar, potongan, atau kanvas saat game masih berjalan. Fungsi lain tidak berubah. Game `api = 7` tetap berjalan tanpa diubah |
 
 Catatan paket (bukan perubahan API Lua; saat itu versi API 3): sejak 2026-12-09 paket `.sanagi` wajib
 bersegel penerbit (`paket.segel`, bagian 6). Format `paket.lua` tetap `format = 1`.

@@ -8,6 +8,6 @@ return {
   ikon_teks = "JT",
   warna     = 0x5C6BC0,
   warna2    = 0x3949AB,
-  versi     = "1.0.0",
-  api       = 7,          -- API panggung: sprite, kamera, kanvas, campur cahaya
+  versi     = "1.0.1",
+  api       = 8,          -- API panggung + lepas_gambar (sejak API 8)
 }

@@ -7,7 +7,8 @@
 -- untuk menyalakan lampu taman.
 --
 -- Yang ditunjukkan contoh ini (semua dibuat GAME, bukan platform):
---   sprite sheet   muat_gambar + potongan: 4 pose berjalan dari 1 PNG
+--   sprite sheet   muat_gambar + potongan: 4 pose berjalan dari 1 PNG,
+--                  lalu lembar aslinya dilepas (lepas_gambar)
 --   karakter       gambar_di dengan skala, dan skala -1 = menghadap kiri
 --   kamera         simpan_kamera / geser / pulihkan_kamera mengikuti anak
 --   kanvas         buat_kanvas + gambar_ke: latar taman dilukis SEKALI,
@@ -47,6 +48,7 @@ local KATA = {"Halo!", "Taman ini indah ya", "Ayo jalan-jalan!",
 local lembar = muat_gambar("anak.png")        -- dicari juga di folder gambar/
 local POSE = {}
 for i = 0, 3 do POSE[i + 1] = potongan(lembar, i * 64, 0, 64, 96) end
+lepas_gambar(lembar)                          -- potongan = salinan, lembarnya tidak dipakai lagi
 
 -- Kanvas latar taman selebar DUNIA, dilukis sekali saja.
 local latar = buat_kanvas(DUNIA, TINGGI)
