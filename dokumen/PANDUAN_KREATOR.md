@@ -49,6 +49,10 @@ perlu dipasang; simulatornya sudah **membawa semua pustakanya sendiri** (SDL, Lu
 FFmpeg), jadi kamu tidak perlu memasang apa pun. Simulator, contoh, dan dokumen tersimpan di
 `~/.sanagi-sdk/` (Windows: `%LOCALAPPDATA%\sanagi-sdk\`).
 
+> **Simpan game-mu di folder sendiri** (misalnya `~/game-sanagi` atau `Documents\game-sanagi`),
+> bukan di folder kit. Memperbarui kit = jalankan perintah pemasang yang sama; contoh bawaan yang
+> pernah kamu edit disalin dulu ke folder `cadangan/` di folder kit.
+
 Coba dulu contohnya:
 
 ```

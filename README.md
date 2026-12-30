@@ -75,11 +75,21 @@ Lokasi pemasangan:
 
 | Komponen | Linux | Windows |
 | --- | --- | --- |
-| Perintah `sanagi` | `~/.local/bin` (ditambahkan ke PATH) | folder skrip pengguna (ditambahkan ke PATH) |
+| Perintah `sanagi` | `~/.local/bin` (ditambahkan ke PATH) | `%LOCALAPPDATA%\sanagi-sdk\` (ditambahkan ke PATH) |
 | Simulator, contoh, dokumen | `~/.sanagi-sdk/` | `%LOCALAPPDATA%\sanagi-sdk\` |
 
-Pada Linux, folder pemasangan dapat diatur lewat variabel lingkungan `SANAGI_HOME` dan
-`SANAGI_BIN`. Setelah instalasi, **buka terminal baru** agar PATH termuat, lalu verifikasi:
+> **Simpan game di folder sendiri**, misalnya `~/game-sanagi` atau `Documents\game-sanagi`,
+> bukan di dalam folder kit di atas. Folder kit adalah milik pemasang.
+
+**Memperbarui kit:** jalankan perintah pemasang yang sama. Pemasang hanya menimpa berkas milik
+kit; berkas lain di folder itu dan data simpanan simulator tidak disentuh. Contoh atau dokumen
+bawaan yang pernah diedit disalin dulu ke folder `cadangan/`. Tutup simulator sebelum memperbarui.
+
+> Pemasang yang diunduh sebelum pembaruan ini **menghapus seluruh folder kit** saat memasang
+> ulang. Selalu pakai perintah satu-baris di atas, jangan salinan pemasang lama.
+
+Folder pemasangan dapat diatur lewat variabel lingkungan `SANAGI_HOME` (dan `SANAGI_BIN` di
+Linux). Setelah instalasi, **buka terminal baru** agar PATH termuat, lalu verifikasi:
 
 ```sh
 sanagi baru game-pertamaku
@@ -94,6 +104,8 @@ Seluruh alur kerja dijalankan melalui satu perintah. Sintaksnya identik di Linux
 | --- | --- |
 | `sanagi baru <nama> ["Judul"]` | Membuat folder game baru dari templat. `<nama>` menjadi nama folder; `"Judul"` opsional untuk kartu game. |
 | `sanagi jalan <folder>` | Menjalankan game di simulator dengan muat-ulang otomatis setiap berkas disimpan. |
+| `sanagi jalan <folder> --meter` | Sama, ditambah meteran: FPS, jeda antar-frame, waktu Lua dan lukis, memori gambar dan Lua. |
+| `sanagi jalan <folder> --ukuran LxT` | Sama, dengan ukuran jendela lain, mis. `--ukuran 1872x1177`. |
 | `sanagi cek <folder>` | Memeriksa game terhadap aturan SanagiOS (lihat [Menguji game](#menguji-game)). |
 | `sanagi bungkus <folder>` | Mengemas game menjadi paket `<nama>.sanagi`. |
 
@@ -160,7 +172,7 @@ Kode game berpusat pada dua pemanggilan balik: `saat_gambar(fn)` yang melukis sa
 dan `setiap_frame(fn)` yang memperbarui keadaan. Panggung berukuran `LEBAR` × `TINGGI`
 (1024 × 600 piksel), titik (0,0) di kiri atas, warna dalam format `0xRRGGBB`.
 
-API versi 7 mencakup kategori berikut (daftar fungsi lengkap di
+API versi 8 mencakup kategori berikut (daftar fungsi lengkap di
 [`dokumen/API_GAME.md`](dokumen/API_GAME.md) bagian 3):
 
 | Kategori | Cakupan |
@@ -168,7 +180,7 @@ API versi 7 mencakup kategori berikut (daftar fungsi lengkap di
 | Keadaan gambar | warna, huruf, ketebalan garis, mode campur warna. |
 | Melukis | kotak, lingkaran, garis, teks, gambar (hanya di dalam `saat_gambar`/`gambar_ke`). |
 | Kamera | geser, putar, skala, simpan/pulihkan. |
-| Gambar dan kanvas | muat gambar, potong sprite sheet, kanvas luar layar. |
+| Gambar dan kanvas | muat gambar, potong sprite sheet, kanvas luar layar, lepas gambar dari memori (`lepas_gambar`, sejak API 8). |
 | Tulisan | ukuran huruf dan perataan teks. |
 | Suara | memutar WAV dari folder game atau suara bawaan. |
 | Video | memutar `.mpg` lokal atau video `https://` (dengan izin `internet`). |
@@ -204,6 +216,10 @@ pemakaian fungsi terlarang, dan berkas yang tidak diizinkan. Keluaran membedakan
 
 - **MASALAH** — wajib diperbaiki sebelum game dikemas.
 - **PERINGATAN** — sebaiknya diperbaiki.
+
+Untuk memeriksa kelancaran, jalankan `sanagi jalan <folder> --meter`. SanagiOS berputar sekitar
+30 kali per detik, jadi FPS sekitar 30 sudah penuh. Bila FPS bagus tetapi gerakan tersendat, lihat
+"Supaya gerakan mulus" di [`dokumen/PANDUAN_KREATOR.md`](dokumen/PANDUAN_KREATOR.md).
 
 Game harus lolos tanpa MASALAH (idealnya `0 masalah, 0 peringatan`) sebelum dikirim ke Store.
 
@@ -250,7 +266,7 @@ repositori ini):
 
 ## Versi API dan kompatibilitas
 
-Kit ini menyasar **API game versi 7 (Edisi Stabil)**. Jaminan kompatibilitas:
+Kit ini menyasar **API game versi 8** (Edisi Stabil dimulai dari API 7). Jaminan kompatibilitas:
 
 - Fungsi, nilai, dan bidang `info.lua` yang sudah ada tidak dihapus dan tidak diubah artinya.
 - Penambahan hanya berupa fungsi atau parameter opsional baru yang menaikkan nomor versi API.

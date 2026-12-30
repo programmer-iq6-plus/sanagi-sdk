@@ -8,9 +8,18 @@
 # Yang dilakukan:
 #   1. unduh alat `sanagi` (BINER mandiri) + simulator dari GitHub Releases
 #   2. periksa SHA-256 keduanya (tolak bila tak cocok)
-#   3. pasang ke folder pengguna (~/.sanagi-sdk): simulator, contoh, dokumen
-#   4. pasang perintah `sanagi` ke ~/.local/bin dan tambahkan ke PATH
+#   3. siapkan semua berkas baru di folder sementara (folder kit belum disentuh)
+#   4. pasang ke folder pengguna (~/.sanagi-sdk): simulator, contoh, dokumen
+#   5. pasang perintah `sanagi` ke ~/.local/bin dan tambahkan ke PATH
 # Sesudahnya: `sanagi baru game-pertamaku`
+#
+# Pasang ulang itu AMAN: pemasang hanya menimpa berkas milik kit dan tidak
+# menghapus apa pun di folder kit.
+#   - Game atau berkas lain buatanmu tidak disentuh.
+#   - Data simpanan simulator (simulator/data, simulator/log) tetap ada.
+#   - Contoh/dokumen bawaan yang kamu edit disalin dulu ke cadangan/<waktu>/.
+#   Sidik jari berkas kit dicatat di .berkas-kit, supaya editanmu dikenali.
+#   Gagal unduh atau SHA-256 tak cocok = kit lama tetap utuh.
 #
 # Alat `sanagi` sudah berupa biner mandiri (dikompilasi dengan Nuitka, membawa
 # Python mini sendiri) — developer TIDAK perlu memasang Python.
@@ -68,22 +77,68 @@ periksa_sha "$TMP/sim.tar.gz" "$SIM_SHA256" "simulator"
 echo "Mengunduh contoh & dokumen..."
 unduh "https://github.com/$REPO/archive/refs/heads/main.tar.gz" "$TMP/sdk.tar.gz"
 
-echo "Memasang ke $DIR ..."
-rm -rf "$DIR"; mkdir -p "$DIR/simulator"
-tar -xzf "$TMP/sim.tar.gz" -C "$DIR/simulator"
-chmod +x "$DIR/simulator/sanagi-simulator" 2>/dev/null || true
+# --- Siapkan semua berkas baru di folder sementara dulu ---
+BARU="$TMP/baru"
+mkdir -p "$BARU/simulator"
+tar -xzf "$TMP/sim.tar.gz" -C "$BARU/simulator"
+chmod +x "$BARU/simulator/sanagi-simulator" 2>/dev/null || true
 tar -xzf "$TMP/sdk.tar.gz" -C "$TMP"
 SRC="$(find "$TMP" -maxdepth 1 -type d -name 'sanagi-sdk-*' | head -n1)"
-if [ -n "$SRC" ]; then
-  for d in contoh dokumen; do [ -d "$SRC/$d" ] && cp -R "$SRC/$d" "$DIR/"; done
+if [ -z "$SRC" ] || [ ! -d "$SRC/contoh" ] || [ ! -d "$SRC/dokumen" ]; then
+  echo "GAGAL: contoh & dokumen tidak lengkap. Kit lama tidak diubah." >&2; exit 1
 fi
+cp -R "$SRC/contoh" "$SRC/dokumen" "$BARU/"
+# simulator/data dan simulator/log milik pengguna: tidak pernah ikut dipasang.
+( cd "$BARU" && find . -type f | sed 's|^\./||' | grep -v '^simulator/data/' | grep -v '^simulator/log/' ) > "$TMP/daftar"
+
+# --- Timpa berkas milik kit satu per satu ---
+echo "Memasang ke $DIR ..."
+mkdir -p "$DIR"
+CATATAN="$DIR/.berkas-kit"                      # isi: <sha256> <jalur>
+CADANGAN="$DIR/cadangan/$(date +%Y%m%d-%H%M%S)"
+ADA_CADANGAN=0
+
+sha_tercatat() {  # sidik jari berkas ini saat dipasang dulu (kosong = tak tercatat)
+  if [ -f "$CATATAN" ]; then
+    while IFS=' ' read -r h f; do
+      if [ "$f" = "$1" ]; then echo "$h"; break; fi
+    done < "$CATATAN"
+  fi
+}
+
+while IFS= read -r f; do
+  tujuan="$DIR/$f"
+  h_baru="$(hitung_sha256 "$BARU/$f")"
+  echo "$h_baru $f" >> "$TMP/catatan"
+  if [ -f "$tujuan" ]; then
+    h_kini="$(hitung_sha256 "$tujuan")"
+    [ "$h_kini" != "$h_baru" ] || continue
+    case "$f" in
+      contoh/*|dokumen/*)
+        if [ "$h_kini" != "$(sha_tercatat "$f")" ]; then   # diedit kreator
+          mkdir -p "$(dirname "$CADANGAN/$f")"
+          cp -p "$tujuan" "$CADANGAN/$f"
+          ADA_CADANGAN=1
+        fi ;;
+    esac
+  fi
+  mkdir -p "$(dirname "$tujuan")"
+  cp -p "$BARU/$f" "$tujuan.baru-kit"           # salin lalu ganti nama:
+  mv -f "$tujuan.baru-kit" "$tujuan"            # tak pernah ada berkas setengah jadi
+done < "$TMP/daftar"
+cp "$TMP/catatan" "$CATATAN"
 
 mkdir -p "$BIN"
-cp "$TMP/sanagi" "$BIN/sanagi"
-chmod +x "$BIN/sanagi"
+cp "$TMP/sanagi" "$BIN/sanagi.baru-kit"
+chmod +x "$BIN/sanagi.baru-kit"
+mv -f "$BIN/sanagi.baru-kit" "$BIN/sanagi"
 
 echo ""
 echo "Selesai! Alat terpasang: $BIN/sanagi (simulator & contoh di $DIR)"
+if [ "$ADA_CADANGAN" = 1 ]; then
+  echo "Contoh/dokumen yang berbeda dari bawaan disimpan di: $CADANGAN"
+fi
+echo "Simpan game-mu di folder sendiri (mis. ~/game-sanagi), bukan di folder kit."
 
 if [ "${SANAGI_NO_PATH:-0}" = "1" ]; then
   echo "PATH tidak diubah. Jalankan langsung: $BIN/sanagi baru game-pertamaku"
