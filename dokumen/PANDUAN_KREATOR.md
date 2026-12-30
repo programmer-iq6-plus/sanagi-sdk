@@ -402,6 +402,9 @@ ditulis ke terminal setiap 5 detik supaya mudah disalin. Cara membacanya:
 - `Lua` besar: ada pekerjaan berat di satu frame, sering kali memuat gambar atau suara besar.
   Patokan di PC: satu latar 1024x600 sekitar 25 ms, satu pose tokoh sekitar 2 ms. Jadi saat
   pindah adegan, muat **satu latar per putaran** `setiap_frame`, jangan semuanya sekaligus.
+  Di Windows, antivirus memeriksa setiap berkas baru saat pertama dibuka (sekitar 10 ms per
+  gambar). Simulator membuka semua berkas game sekali sebelum game dimulai, jadi game yang baru
+  disalin bisa menunggu 1-2 detik di awal, tetapi tidak tersendat di tengah permainan.
 - `lukis` besar: terlalu banyak gambar besar bertumpuk. Gabungkan latar yang diam ke satu kanvas.
   Gambar besar yang ukurannya berubah terus (kamera zoom) lebih berat daripada yang ukurannya
   tetap, karena harus dibesarkan ulang setiap frame.
