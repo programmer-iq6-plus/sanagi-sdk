@@ -400,7 +400,11 @@ ditulis ke terminal setiap 5 detik supaya mudah disalin. Cara membacanya:
   bagian 3, "Supaya gerakan mulus".
 - **Jeda terlama** jauh di atas 33 ms = ada sentakan. Lihat apakah `Lua` atau `lukis` yang besar.
 - `Lua` besar: ada pekerjaan berat di satu frame, sering kali memuat gambar atau suara besar.
+  Patokan di PC: satu latar 1024x600 sekitar 25 ms, satu pose tokoh sekitar 2 ms. Jadi saat
+  pindah adegan, muat **satu latar per putaran** `setiap_frame`, jangan semuanya sekaligus.
 - `lukis` besar: terlalu banyak gambar besar bertumpuk. Gabungkan latar yang diam ke satu kanvas.
+  Gambar besar yang ukurannya berubah terus (kamera zoom) lebih berat daripada yang ukurannya
+  tetap, karena harus dibesarkan ulang setiap frame.
 - Memori gambar terus naik setiap pindah adegan: ada gambar yang lupa dilepas.
 
 Di laptop anak, error membuat game ditutup dengan pesan ramah. Jadi pastikan game bebas error

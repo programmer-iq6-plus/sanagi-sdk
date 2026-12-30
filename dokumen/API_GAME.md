@@ -505,6 +505,7 @@ kali per detik, dan ringkasan `[meter] ...` di terminal serta log setiap 5 detik
 | memori Lua | Variabel game | batas 32 MB |
 | gambar | Memori dan jumlah gambar yang belum dilepas | batas 64 MB, 1023 buah |
 | cermin | Simpanan sementara untuk gambar berskala negatif, dikelola SanagiOS | tidak dihitung ke batas |
+| skala | Simpanan sementara untuk gambar besar yang dilukis tidak pada ukuran aslinya (misalnya latar saat jendela diperbesar), dikelola SanagiOS | tidak dihitung ke batas |
 
 PC biasanya jauh lebih cepat daripada laptop anak, jadi sisakan ruang yang lega.
 

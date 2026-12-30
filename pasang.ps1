@@ -32,8 +32,8 @@ $ErrorActionPreference = 'Stop'
 $Repo = 'programmer-iq6-plus/sanagi-sdk'
 $Tag = 'simulator-api7'
 # SHA-256 (perbarui bila biner/simulator dirilis ulang).
-$SanagiSha256 = '1afb30e2111801bb7c1b2212929690302e572a0042fc09f37a579fe790c0c1eb'  # sanagi-windows.exe
-$SimSha256 = '7809c62e9feacdf52c6ac1170a150f0ca0be69ca9234480db72c30c926880681'     # sanagi-simulator-windows.zip
+$SanagiSha256 = '2a767b483223b24ee40fd89437c72d52d45f9cad11571844c991c89667ecd2ef'  # sanagi-windows.exe
+$SimSha256 = 'f0274f9034f99d6954f4d5764b3eb942749f36a8adc1a626658f9850c3fab7af'     # sanagi-simulator-windows.zip
 $Dir = if ($env:SANAGI_HOME) { $env:SANAGI_HOME } else { Join-Path $env:LOCALAPPDATA 'sanagi-sdk' }
 $DL = "https://github.com/$Repo/releases/download/$Tag"
 
